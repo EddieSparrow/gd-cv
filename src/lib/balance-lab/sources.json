@@ -1,0 +1,345 @@
+{
+  "description": "Bundled, unmodified lab formulas and game data. Portfolio controls and aggregation live in comparison.ts.",
+  "files": [
+    {
+      "path": "apps/admin/src/balance/caps.ts",
+      "sha256": "d5be118e363f1ec8f2527d6bbe29ab1f65c04e0d9bddf2dc8a134b850337c48a"
+    },
+    {
+      "path": "apps/admin/src/balance/combat.ts",
+      "sha256": "b13e6607bfe4a8d994493dac6bb31125c048ccdd94ab2b136c6e82b9ea528b50"
+    },
+    {
+      "path": "apps/admin/src/balance/enemyAttacks.ts",
+      "sha256": "a59615cfe5aee256bd468ec2f2f80efcd04eb4cdc768adc03cf72d77a3c81766"
+    },
+    {
+      "path": "apps/admin/src/balance/enemyScaling.ts",
+      "sha256": "fdf8f101e2026946ae1c3427814ab7f073e3734ee4a93592797e8e968b73affe"
+    },
+    {
+      "path": "apps/admin/src/balance/islandCrowd.ts",
+      "sha256": "d2a9a4ecb321f5aa5f4a421b3131d2e1729b7eb5525da794df810ca3780d942e"
+    },
+    {
+      "path": "apps/admin/src/balance/model.ts",
+      "sha256": "5f78f32d4afce151d347e2666d3957d71982bd647274c193b04655680b16dc54"
+    },
+    {
+      "path": "apps/admin/src/balance/perks.ts",
+      "sha256": "447e6d8eb895011b42aea0ba01e4f6c189d3b15780db926e35752f2472b761da"
+    },
+    {
+      "path": "apps/admin/src/balance/rewards.ts",
+      "sha256": "5dea98d4230e4d5e65c073d1a48ad81d25788707cc5867b609f459873bab6f92"
+    },
+    {
+      "path": "apps/admin/src/balance/simulation.ts",
+      "sha256": "e79226264030ae89b47fec3fede4bae55cfb9056a18bb616d1cb004701435dda"
+    },
+    {
+      "path": "apps/admin/src/balance/tuning.ts",
+      "sha256": "2dce85fcefe783abc6a0f39d1a001aa8eb6bd00887306d161e06f9edc3ade209"
+    },
+    {
+      "path": "apps/client/src/core/director/DirectorConfig.ts",
+      "sha256": "a445400e33bfe0e95e89fc956756a010b7d03e5f7d494b90b0d3720bebcf47a8"
+    },
+    {
+      "path": "apps/client/src/core/managers/EnemyManager/types.ts",
+      "sha256": "b75d4e9ad478410f3a9fe5ae2570c0556eb4b4deb748e2929e8415dbca26d4dd"
+    },
+    {
+      "path": "apps/client/src/scenes/Island5/island5WaveList.ts",
+      "sha256": "776f658f494a722618632d7d4b31e3b502595a5ae0b4706b912d6a22f92cb040"
+    },
+    {
+      "path": "apps/client/src/shared/locales/en/modifiers.json",
+      "sha256": "5977787aed50b1dcbb80e57409c1604ab655d2a6b7e90390fce01db3649ea7c9"
+    },
+    {
+      "path": "packages/sim/src/core/catalog.ts",
+      "sha256": "3c2a0d038e88e1d3bccf074031275b92cd23c191fd0236e49c5e32a6acc8c30e"
+    },
+    {
+      "path": "packages/sim/src/core/geometry.ts",
+      "sha256": "1fb9581f9f4b68663e55ff29640892fde1f32441ac14bae8805dd6e67d40495d"
+    },
+    {
+      "path": "packages/sim/src/core/islandEnemyAttacks.ts",
+      "sha256": "b0a377ce0b1ebf61e0e1afbd0b53dc06a85e025e05f8bf6635e68f71555868d7"
+    },
+    {
+      "path": "packages/sim/src/core/islandEnemyHealth.ts",
+      "sha256": "ca570f4b13c613e9988c6b3ec9783124139e703fa626d3cc1e14c8c69d8e6809"
+    },
+    {
+      "path": "packages/sim/src/core/rewardOffers.ts",
+      "sha256": "a019dc6809ad081d5d18db1a2a18a34d339a7786416dbab01840a3de2986a75c"
+    },
+    {
+      "path": "packages/sim/src/core/stats.ts",
+      "sha256": "803e85364e76ec2be4b88febb7ff2f3762ddd7ad55c041ca1e8a95b77950f56d"
+    },
+    {
+      "path": "packages/sim/src/dungeon/rng.ts",
+      "sha256": "35d7d91d77be624e878848fa5354cf8c6386eb60f8f80febe61718d5da0310ba"
+    },
+    {
+      "path": "packages/sim/src/modifiers/adrenalineRush.ts",
+      "sha256": "a6f4290b098f7aa63b6963f42da08046c8c997469f8e1a48716cd3a7e3625d8d"
+    },
+    {
+      "path": "packages/sim/src/modifiers/arcDischarge.ts",
+      "sha256": "404ff58e02c7571d0d7063a2e9831e7f74f54b89fc02a3511e9aa95d06557e85"
+    },
+    {
+      "path": "packages/sim/src/modifiers/bloodLeap.ts",
+      "sha256": "8b7a747f46a0bb44a0b94cbd54ed8ef8f757d5a518ec014fe8297771850f9f33"
+    },
+    {
+      "path": "packages/sim/src/modifiers/bloodletting.ts",
+      "sha256": "18598f56ef64a5d35347028f2191d842bcb6fefa3d12764ace9d1501720371c3"
+    },
+    {
+      "path": "packages/sim/src/modifiers/bloodSplinter.ts",
+      "sha256": "4b6d959d729a7f2b7938c5837c7374f313db35a944cc55f1ea8a58446d19d2fa"
+    },
+    {
+      "path": "packages/sim/src/modifiers/bruteForce.ts",
+      "sha256": "98a377979885e832453e9139374e37b3e9712b72c466c4176987b49fd09d7cfb"
+    },
+    {
+      "path": "packages/sim/src/modifiers/deadEye.ts",
+      "sha256": "eee38b820bc17b1d36acce96205ec773f6c7228dd12790282f91e04301240af5"
+    },
+    {
+      "path": "packages/sim/src/modifiers/deadshot.ts",
+      "sha256": "10d61f09d8fddf1f018fc85cc15649bd07887df48569efa52cfaa2f9e1c4e101"
+    },
+    {
+      "path": "packages/sim/src/modifiers/energyShield.ts",
+      "sha256": "d44900891b540c7fd5e757e3fb09867bce4fcda5b38a0d06bf0451e02a166e90"
+    },
+    {
+      "path": "packages/sim/src/modifiers/lastStand.ts",
+      "sha256": "b21f7662011ac1c161e88dddd340d657acc409489522310c9b04c7efdb3dd948"
+    },
+    {
+      "path": "packages/sim/src/modifiers/miniBoom.ts",
+      "sha256": "6946e99a10f0afbd37cdcfef11ee8889c6b19e370d83eac75d127d5813a424b7"
+    },
+    {
+      "path": "packages/sim/src/modifiers/rapidBurst.ts",
+      "sha256": "1142f93aa7441c95e107068b4b803a501e4ff6e7c6515c67023f11f0d7ea370a"
+    },
+    {
+      "path": "packages/sim/src/modifiers/runNGun.ts",
+      "sha256": "6d1a8bf731059adf17d81e2ff42693bc091161c0cfadffef6fc39b2994c42a16"
+    },
+    {
+      "path": "packages/sim/src/modifiers/seeingStars.ts",
+      "sha256": "afec34796342c4952ae180a3b5980eed9e292ff998878c947fbef775fc3a4235"
+    },
+    {
+      "path": "packages/sim/src/modifiers/shieldOverload.ts",
+      "sha256": "0a50efd3e2c72c42a5bb12c938ddaf2b8d9786dfcae708f43bac1849422ad0c4"
+    },
+    {
+      "path": "packages/sim/src/modifiers/shieldRegen.ts",
+      "sha256": "b0337423da1d94841736dd03be3e76b9d0e02faf5b94c602534fd1e2bdd3106e"
+    },
+    {
+      "path": "packages/sim/src/modifiers/shockwave.ts",
+      "sha256": "6add0bcac889d9a2f0890d0bf24a65dc1792459da0ff974b938a21d65f5f363e"
+    },
+    {
+      "path": "packages/sim/src/modifiers/steelHeart.ts",
+      "sha256": "5279b2ba4d6f72f22beacca555644fdc93f698900222998e122384bb38f54680"
+    },
+    {
+      "path": "packages/sim/src/modifiers/vampireTeeth.ts",
+      "sha256": "a3d39515ecc2e8d90981c97991a10be5281e3c70b1cd8070cd8ce85c1a43ca00"
+    },
+    {
+      "path": "packages/sim/src/modifiers/venomDrip.ts",
+      "sha256": "c34d22a9cd4fb3844f107bda8c63cea591870ca93dd0d45aeba7e33c05082f18"
+    },
+    {
+      "path": "packages/sim/src/modifiers/virulence.ts",
+      "sha256": "b7b4c15e549fba1ce60ee9eb7229030b4d29abae10bb88301cd8f5cc75ad14c0"
+    },
+    {
+      "path": "packages/sim/src/modifiers/vitaminsShot.ts",
+      "sha256": "cf0daeea08ead868682ce10fcd407cdfac09f8b553a3c365ba9ce58d24b0afd9"
+    },
+    {
+      "path": "packages/sim/src/perks/branches.ts",
+      "sha256": "aff36a84bff3bbc1787100e6e4bc30eceb18111979d694a0577f0d4d890c7085"
+    },
+    {
+      "path": "packages/sim/src/perks/build.ts",
+      "sha256": "65832b7f8e91270ed4b93bf11bb226653458c64e2298b1f6df10085b9c93ced1"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/_shared.ts",
+      "sha256": "2430ac8d7d36b049a6177bffc5e78bcbf0a4a3b8bca10fe2010d86ea36dc3b0a"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/attack-speed/apexPulse.ts",
+      "sha256": "5e0c9601d94571120989efc95b8de33390f29d2b3ea8b9de3a2068e24a588772"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/attack-speed/battleRhythm.ts",
+      "sha256": "297742439d07d1531aeba9f34c0a99d2d03b73d104f311740e4aca57a0646387"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/attack-speed/frenzy.ts",
+      "sha256": "12d6f7ca7346e4e1ece8bbac9b29625e5523dedbd396eb917aca0c1b588d7638"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/attack-speed/overclock.ts",
+      "sha256": "4760e94839c54a1725a2ab3ad703dda3547919da3fce2783aaeba47540768be5"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/attack-speed/quickHands.ts",
+      "sha256": "d2effb778d8f948ba4435fad3bdd162104e7d368e16a4ac5fa4138691b9c4e76"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-chance/eagleFocus.ts",
+      "sha256": "a2114de322481f4d805b7ff43ebec716a44f5eb3836ba0b05dea7aa9e53cd126"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-chance/fatedMark.ts",
+      "sha256": "b55f495b96ec4ebec18f0969f3158c82b0e803564ea7b180d79f7f20617df99a"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-chance/fortunesCall.ts",
+      "sha256": "d24f70da1250c7b4671f74746300828a7309a6079f1253bccc081806c5b4abee"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-chance/keenEye.ts",
+      "sha256": "ceb6a543ee7efb655734e75a1e5a899ccd3914e8919837ed554b0dfb047ff69c"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-chance/luckyEdge.ts",
+      "sha256": "4e69011ddef74a2f5d4f67fdcf466da5efa45bbc9a8e41098689e7d2986c66c6"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-damage/deathsEdge.ts",
+      "sha256": "597c9d93ec5937277bf8773ed99caca9d83335e405bedd75ea05dedc305d55bd"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-damage/deepWound.ts",
+      "sha256": "8f0130fb475b6d67701c99a262ad23ee88a76f44c436f7de1c5dd4c041ab045a"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-damage/executioner.ts",
+      "sha256": "33c5c56fdc69554e8e022041b368a950cb3816ed58535e1309f1a8023394abc0"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-damage/perfectCut.ts",
+      "sha256": "3e5f9ebdccc3c0b2dbc46f8fcbce441d81fc6b870d6e4fc3ddbcf794e2443bfd"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/crit-damage/savageStrike.ts",
+      "sha256": "3f8d55e1ea1d76fd7c1ce947a40cbca1385cdbdab4c1f0813be434a7ba7367bc"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/fortitude/desperateDefense.ts",
+      "sha256": "c463f61d8178dda78ebac3c89595142f3ff01428049902115397b5252e2fae22"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/fortitude/fortified.ts",
+      "sha256": "12a9ac6a570630704f5c4ebbcbd5a483b598540ae124b02242cba4537f965555"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/fortitude/fortman.ts",
+      "sha256": "82af79558d67ae0aa35ec8f0cb7fdde8b252379b17d8aa44fcf225d97acc71ee"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/fortitude/lastResort.ts",
+      "sha256": "40d352119a5728006f59f56b79e83cb43698f369a8e47552ca1a7d4764dbd6d8"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/fortitude/retaliation.ts",
+      "sha256": "13ac52d031bda4ca644e63786f59642b1ce3f4e1f746052ce7d4c4602056dd10"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/fortitude/shieldRecovery.ts",
+      "sha256": "91edcb29e85f8adc7b786c730e4630cb74cbc612b0c51d5ff0a37ab72ff4f46c"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/fortitude/thickSkin.ts",
+      "sha256": "d1c98ec5f440cd7b06085c2ac4a507f91ce64644e2841d2acc55eed2466139cb"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/health/bulwark.ts",
+      "sha256": "201f8dc9def7b95221b7e8652b3f9e65808b19cd31fff458b3ae53831c26f4a2"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/health/secondWind.ts",
+      "sha256": "200613c29b476d8e29171f4b7d5e17ce676430063f8fd3b29bb5816e94ad785f"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/health/stormBrand.ts",
+      "sha256": "98051c4f6427319cb7ae898ce6d199d80179d8d758a1229c9a6874b5867d75cb"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/health/thickHide.ts",
+      "sha256": "0891ab380fd633934278d301f90f53c3bd74953b65c9e726687e3613a5ccee4a"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/health/vitalCore.ts",
+      "sha256": "1d3e9c755a51a77ca60d40d0f8b10e4dbae293f4611fcc3977ad6feeaf0f23d4"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/venom/blackenedRain.ts",
+      "sha256": "60c46e04b15b4b3ae5518875488e5457b3e3e5a27da51d99382fb77a222e86d8"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/venom/causticIchor.ts",
+      "sha256": "99d8ddae3ecad1a4f0588e6c32e19970beb3d53c473753fb12dafc95ac8b9632"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/venom/deepRot.ts",
+      "sha256": "eba811c3071bb9455380e96621694566258c25444ee5237ca4684b9144012730"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/venom/rotburst.ts",
+      "sha256": "3dc4842277b30d1c3fcefce845a625a011de4b23eb93e15a68c2c38dff00538d"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/venom/serpentsKiss.ts",
+      "sha256": "fb5cef8e90e6d3d3fd3b5e66c6f3b8838614c1241115274504cfb8f254772a23"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/venom/vilePrecision.ts",
+      "sha256": "3211d311ccb74cb2441aaa76e6e07655782b8dd1326bb782b11953fcda57931e"
+    },
+    {
+      "path": "packages/sim/src/perks/defs/venom/virulentPlague.ts",
+      "sha256": "cbee9d126f0ad11a662629eedaffe18ef7b4bd9cda155e3dda4050034350f76c"
+    },
+    {
+      "path": "packages/sim/src/perks/effects.ts",
+      "sha256": "51072c6c2dd202d3153e37fee00dfabef99cb4f86b1db1f0367547734d900975"
+    },
+    {
+      "path": "packages/sim/src/perks/progression.ts",
+      "sha256": "7929b7b241c172e18c17719f8e1773f68b9936b619e82043b10e712e5c0fefd2"
+    },
+    {
+      "path": "packages/sim/src/perks/registry.ts",
+      "sha256": "76580e090f01de1d827ebcf7382767baf7f88368c16cf1df8b9932a456a15f52"
+    },
+    {
+      "path": "packages/sim/src/perks/rewardSources.ts",
+      "sha256": "4823c382e6f8b7d10ba0a9eb5121cbc944519c090cf933c5f041fdab7b98cb9b"
+    },
+    {
+      "path": "packages/sim/src/perks/types.ts",
+      "sha256": "2624320b85a4853d369dc8dc5ece5e66a7ba81ae27a9d1aee2c561256ef9517c"
+    }
+  ]
+}

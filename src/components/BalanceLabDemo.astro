@@ -1,0 +1,109 @@
+---
+import { calculateComparison, DEFAULT_INPUT, ORIGINAL_RARITY } from '@/lib/balance-lab/comparison';
+import { renderResults, renderInsight, rarityName, scenarioName } from '@/lib/balance-lab/view';
+const ru=Astro.currentLocale==='ru';
+const initial=calculateComparison(DEFAULT_INPUT);
+const c=ru?{
+ eyebrow:'Интерактивный фрагмент лаборатории',title:'Что изменит редкость Bloodletting?',
+ intro:'Изменение редкости могло помочь игрокам раньше собрать основу кровавого билда, но затрагивало и другие направления. Этот пример показывает, как лаборатория позволяет проверить такие последствия.',
+ live:'Сейчас в игре:',edit:'Редкость для проверки',only:'Меняем только редкость',reset:'Вернуть исходную редкость',
+ conditions:'До первого босса: 11 обычных выборов из трёх способностей · 1 000 прогонов на направление',
+ ready:'Результаты симуляции выдачи',busy:'Считаем выдачу способностей и урон…',error:'Не удалось пересчитать. Попробуйте другую редкость.',
+ bench:'Стенд урона: 30 секунд · ',method:'Условия и стратегия проверки',scenario:'Сценарий DPS',
+ policy:'Каждый прогон заново собирает билд из случайных предложений. Стратегия добирает целевые способности выбранного направления, а при их отсутствии берёт общие усиления по фиксированному приоритету. Это две эталонные стратегии, не поиск оптимального билда.',
+ rewards:'Срез перед боссом на 12-й волне: 11 обычных выборов. Дополнительные элитные награды отключены. Число предложений, веса редкостей, зависимости, лимиты, начальные характеристики и набор случайных условий одинаковы. Перки не используются; при выборе способностей HP считается полным. Меняется только редкость Bloodletting в локальной копии каталога.',
+ measurement:'«Собрана комбинация» — частота наличия обеих указанных способностей к концу выборов, а не полного целевого состава. Полученные сборки проверяются на стационарном стенде 30 секунд. Входящий урон отключён; Bloodletting расходует HP по игровой формуле. Все прогоны выдачи доходят до среза: выживание в забеге не моделируется.',
+ range:'P10–P90 — разброс рассчитанного DPS, а не погрешность оценки. 0% не доказывает невозможность сборки. Босс — бессмертный манекен; одиночная цель заменяется после гибели, избыточный урон отбрасывается. Толпа использует пакеты острова 5 с первой волны; ожидание появления включено в замер. Движение, уклонения, особые фазы и действия директора не моделируются.',
+ scope:'Здесь показан один сценарий анализа, а не весь функционал лаборатории. Для полной оценки баланса важны сила способности относительно её редкости и доступности, кривая роста силы билда, синергии и предельная отдача улучшений. Также учитываются пиковый и устойчивый DPS, TTK и время зачистки, выживаемость и стоимость поддержания билда в разных боевых сценариях.',
+ note:'Это пример проверки гипотезы, а не изменение баланса игры или прогноз винрейта.',
+}: {
+ eyebrow:'An interactive slice of the balance lab',title:'What does Bloodletting’s rarity change?',
+ intro:'Changing rarity could help players assemble the foundation of a blood build earlier, but it also affected other strategies. This example shows how the lab can test those consequences.',
+ live:'Currently in the game:',edit:'Rarity to test',only:'Only rarity changes',reset:'Restore original rarity',
+ conditions:'Before the first boss: 11 regular choices of three abilities · 1,000 trials per strategy',
+ ready:'Acquisition simulation results',busy:'Simulating ability offers and damage…',error:'Could not recalculate. Try another rarity.',
+ bench:'Damage bench: 30 seconds · ',method:'Test conditions and selection policy',scenario:'DPS scenario',
+ policy:'Every trial builds from random ability offers. The policy prioritizes missing target abilities and uses a fixed fallback order for general upgrades. These are two reference strategies, not an optimizer.',
+ rewards:'Checkpoint before the boss on wave 12: 11 regular choices. Extra elite rewards are disabled. Offer count, rarity weights, prerequisites, caps, starting stats and the set of random inputs are the same. No perks are used; HP is treated as full when selecting abilities. Only Bloodletting’s rarity changes in an isolated catalog copy.',
+ measurement:'“Combination acquired” is the frequency of obtaining both named abilities by the checkpoint, not the entire target composition. The resulting builds are measured on a stationary bench for 30 seconds. Incoming damage is disabled; Bloodletting spends HP using the game formula. All acquisition trials reach the checkpoint: run survival is not simulated.',
+ range:'P10–P90 describes calculated DPS spread, not estimation error. 0% does not prove impossibility. The boss is an immortal dummy; a single target respawns on death and overkill is excluded. The crowd uses Island 5 packs starting at wave 1; spawn waiting time is included. Movement, dodging, special phases and director actions are not simulated.',
+ scope:'This shows one analysis scenario, not the lab’s full functionality. A complete balance assessment considers ability power relative to rarity and availability, the build’s power curve, synergies and marginal returns on upgrades. It also considers burst and sustained DPS, TTK and clear time, survivability and the resource cost of sustaining a build across combat scenarios.',
+ note:'This is a hypothesis test, not a change to the game’s balance or a win-rate forecast.',
+};
+---
+<balance-lab-demo class="case-wide lab-demo" data-ru={ru} data-original={ORIGINAL_RARITY} data-ready={c.ready} data-busy={c.busy} data-error={c.error}>
+ <header class="demo-heading"><p class="eyebrow">{c.eyebrow}</p><h5>{c.title}</h5><p>{c.intro}</p></header>
+ <div class="edit-row"><div class="ability"><strong>Bloodletting</strong><span>{c.live} {rarityName(ORIGINAL_RARITY,ru).toLocaleLowerCase(ru?'ru':'en')}</span></div><label><span>{c.edit}</span><select data-rarity aria-label={c.edit}>{(['COMMON','RARE','EPIC'] as const).map(r=><option value={r} selected={r===DEFAULT_INPUT.rarity}>{rarityName(r,ru)}</option>)}</select></label></div>
+ <div class="edit-summary"><span>{c.only}</span><strong data-change>{rarityName(ORIGINAL_RARITY,ru)} → {rarityName(DEFAULT_INPUT.rarity,ru)}</strong><button type="button" data-reset>{c.reset}</button></div>
+ <p class="conditions">{c.conditions}</p>
+ <div class="result-status"><span>{c.bench}<strong data-scenario-label>{scenarioName(DEFAULT_INPUT.scenario,ru)}</strong></span><span data-status role="status">{c.ready}</span></div>
+ <div class="rarity-results" data-results data-result-rarity={initial.input.rarity} data-result-scenario={initial.input.scenario} set:html={renderResults(initial,ORIGINAL_RARITY,ru)} />
+ <p class="result-insight" data-insight>{renderInsight(initial,ORIGINAL_RARITY,ru)}</p>
+ <details class="demo-method"><summary>{c.method}</summary><label class="scenario-control"><span>{c.scenario}</span><select data-scenario aria-label={c.scenario}>{(['boss','single','crowd'] as const).map(s=><option value={s} selected={s===DEFAULT_INPUT.scenario}>{scenarioName(s,ru)}</option>)}</select></label><p>{c.policy}</p><p>{c.rewards}</p><p>{c.measurement}</p><p>{c.range}</p></details>
+ <p class="demo-scope">{c.scope}</p>
+ <p class="demo-note">{c.note}</p>
+ <noscript><p>{ru?'Показан расчёт для обычной редкости. Для изменения редкости включите JavaScript.':'The Common-rarity calculation is shown. Enable JavaScript to change rarity.'}</p></noscript>
+</balance-lab-demo>
+<script>
+ import { renderResults,renderInsight,rarityName,scenarioName } from '@/lib/balance-lab/view';
+ import type { Comparison,Inputs,EditableRarity,ScenarioId } from '@/lib/balance-lab/comparison';
+ class BalanceLabDemo extends HTMLElement{
+  connectedCallback(){
+   if(this.dataset.initialized)return;this.dataset.initialized='true';
+   const ru=this.dataset.ru==='true',original=this.dataset.original as EditableRarity;
+   const rarity=this.querySelector<HTMLSelectElement>('select[data-rarity]')!;
+   const scenario=this.querySelector<HTMLSelectElement>('select[data-scenario]')!;
+   const results=this.querySelector<HTMLElement>('[data-results]')!;
+   const status=this.querySelector<HTMLElement>('[data-status]')!;
+   const insight=this.querySelector<HTMLElement>('[data-insight]')!;
+   let worker:Worker|undefined,job=0;
+   const fail=()=>{status.textContent=this.dataset.error!;results.removeAttribute('aria-busy');insight.hidden=true;worker?.terminate();worker=undefined;};
+   const request=()=>{
+    this.querySelector('[data-change]')!.textContent=`${rarityName(original,ru)} → ${rarityName(rarity.value as EditableRarity,ru)}`;
+    results.setAttribute('aria-busy','true');status.textContent=this.dataset.busy!;insight.hidden=true;
+    if(!worker){
+     try{worker=new Worker(new URL('../lib/balance-lab/comparison.worker.ts',import.meta.url),{type:'module'});}catch{fail();return;}
+     worker.onmessage=(event:MessageEvent<{job:number;result?:Comparison;error?:boolean}>)=>{
+      if(event.data.job!==job)return;
+      if(event.data.error||!event.data.result){fail();return;}
+      const result=event.data.result;
+      results.innerHTML=renderResults(result,original,ru);
+      results.dataset.resultRarity=result.input.rarity;results.dataset.resultScenario=result.input.scenario;
+      results.removeAttribute('aria-busy');status.textContent=this.dataset.ready!;
+      insight.textContent=renderInsight(result,original,ru);insight.hidden=false;
+      this.querySelector('[data-scenario-label]')!.textContent=scenarioName(result.input.scenario,ru);
+     };worker.onerror=fail;
+    }
+    const input:Inputs={rarity:rarity.value as EditableRarity,scenario:scenario.value as ScenarioId};
+    worker.postMessage({job:++job,input});
+   };
+   rarity.addEventListener('change',request);scenario.addEventListener('change',request);
+   this.querySelector('[data-reset]')!.addEventListener('click',()=>{rarity.value=original;request();});
+   let restoreFrame=0;
+   const restoreSelection=()=>{
+    cancelAnimationFrame(restoreFrame);
+    restoreFrame=requestAnimationFrame(()=>{
+     if(rarity.value!==results.dataset.resultRarity||scenario.value!==results.dataset.resultScenario)request();
+    });
+   };
+   window.addEventListener('pageshow',restoreSelection);
+   restoreSelection();
+   this.cleanup=()=>{worker?.terminate();cancelAnimationFrame(restoreFrame);window.removeEventListener('pageshow',restoreSelection);};
+  }
+  private cleanup?:()=>void;
+  disconnectedCallback(){this.cleanup?.();delete this.dataset.initialized;}
+ }
+ if(!customElements.get('balance-lab-demo'))customElements.define('balance-lab-demo',BalanceLabDemo);
+</script>
+<style>
+ .lab-demo{display:block;padding:var(--space-6);border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface)}
+ .demo-heading p{margin:var(--space-3) 0 0;max-width:var(--prose-width);color:var(--color-text-muted);font-size:var(--font-size-description)}.demo-heading .eyebrow{margin:0 0 var(--space-3);color:var(--color-accent);font-size:var(--font-size-caption);letter-spacing:.045em;text-transform:uppercase}h5{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}
+ .edit-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6);align-items:center;background:var(--color-background);padding:var(--space-4);border-radius:var(--radius-small);margin-top:var(--space-6)}.ability{display:grid;gap:var(--space-1)}.ability strong{font-size:var(--font-size-description);font-weight:600}.ability>span{color:var(--color-text-muted);font-size:var(--font-size-caption)}label{display:grid;gap:var(--space-2);font-size:var(--font-size-caption)}select{color:var(--color-text);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-small);padding:var(--space-2) var(--space-3);min-height:44px;font:inherit;width:100%;cursor:pointer}
+ button{font:inherit;cursor:pointer;background:transparent;color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-small);padding:var(--space-2) var(--space-3);min-height:44px}button:hover{border-color:var(--color-accent)}button:focus-visible,select:focus-visible{outline:2px solid var(--color-accent);outline-offset:4px}
+ .edit-summary{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3);font-size:var(--font-size-caption)}.edit-summary>span{color:var(--color-text-muted)}.edit-summary strong{font-weight:500}.edit-summary button{margin-left:auto}
+ .conditions{font-size:var(--font-size-caption);color:var(--color-text-muted);margin:var(--space-6) 0 var(--space-3)}.result-status{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);color:var(--color-text-muted);font-size:.75rem;margin-bottom:var(--space-3)}.result-status strong{font-weight:500;color:var(--color-text)}
+ .rarity-results[aria-busy=true]{opacity:.45}.rarity-results :global(table){width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--font-size-caption)}.rarity-results :global(th),.rarity-results :global(td){padding:var(--space-4) var(--space-3);border-bottom:1px solid var(--color-border);vertical-align:middle}.rarity-results :global(th){text-align:left;font-weight:400}.rarity-results :global(thead th){color:var(--color-text-muted);vertical-align:top}.rarity-results :global(thead th:first-child){width:44%}.rarity-results :global(thead th:not(:first-child)),.rarity-results :global(td){text-align:center}.rarity-results :global(thead th span){display:block;color:var(--color-text);margin-top:var(--space-1)}.rarity-results :global(thead th:last-child span){color:var(--color-accent)}.rarity-results :global(tbody th>span:not(.build-dot)){display:block;color:var(--color-text-muted);font-size:.75rem;margin-top:var(--space-1)}.rarity-results :global(td strong){font-size:clamp(1.125rem,1rem + .3vw,1.375rem);font-weight:500;font-variant-numeric:tabular-nums}.rarity-results :global(td:last-child strong){color:var(--color-accent)}.rarity-results :global(small){display:block;font-size:.75rem;color:var(--color-text-muted);margin-top:var(--space-1)}
+ .rarity-results :global(.group th){border-bottom:0;padding-top:var(--space-6);padding-bottom:var(--space-2);font-size:var(--font-size-description);font-weight:600}.rarity-results :global(.group small){font-weight:400}.rarity-results :global(.build-dot){display:inline-block;width:8px;height:8px;margin-right:var(--space-2);border-radius:50%;background:#dfa699}.rarity-results :global(.venom .build-dot){background:#b0cbb7}.rarity-results :global(.rate-track){height:4px;max-width:7rem;margin:var(--space-2) auto 0;background:color-mix(in srgb,var(--color-text-muted) 12%,transparent);border-radius:3px;overflow:hidden}.rarity-results :global(.rate-track span){height:100%;display:block}.rarity-results :global(.old-rate){background:var(--color-text-muted);opacity:.6}.rarity-results :global(.new-rate){background:var(--color-accent)}
+ .result-insight{border-left:2px solid var(--color-accent);padding-left:var(--space-3);margin:var(--space-4) 0 0;font-size:var(--font-size-caption);color:var(--color-text)}.demo-method{border-top:1px solid var(--color-border);margin-top:var(--space-6);padding-top:var(--space-3);font-size:var(--font-size-caption);color:var(--color-text-muted)}summary{cursor:pointer;padding-block:var(--space-2);color:var(--color-text)}.demo-method p{max-width:var(--prose-width);margin:var(--space-3) 0 0}.scenario-control{max-width:20rem;margin:var(--space-3) 0}.demo-scope{font-size:var(--font-size-caption);color:var(--color-text-muted);max-width:var(--prose-width);margin:var(--space-4) 0 0}.demo-note{font-size:.75rem;color:var(--color-text-muted);margin:var(--space-4) 0 0}
+ @media(max-width:600px){.lab-demo{padding:var(--space-4)}.edit-row{grid-template-columns:1fr;gap:var(--space-4)}.edit-summary button{margin-left:0}.rarity-results :global(th),.rarity-results :global(td){padding:var(--space-3) var(--space-1)}.rarity-results :global(thead th:first-child){width:42%}.rarity-results :global(table){font-size:.75rem}.rarity-results :global(td strong){font-size:1.125rem}.rarity-results :global(td small){font-size:.6875rem}.result-status{font-size:.75rem}}
+</style>

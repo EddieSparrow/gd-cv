@@ -1,0 +1,51 @@
+---
+const ru=Astro.currentLocale==='ru';
+const c=ru?{
+ random:'Случайность с ограничениями',
+ randomText:'На текущем объёме контента я управлял вероятностью сборки через состав пулов редкости, зависимости способностей, лимиты улучшений и влияние перков на предложения. Зависимые способности открываются после основы направления, а заведомо бесполезные варианты — например, лечение при полном здоровье — исключаются.',
+ choice:'Выбор может сталкивать немедленную пользу с будущей синергией: взять Rapid Burst в расчёте на частое наложение яда, которого пока нет, или усилить текущий урон для ближайших боёв.',
+ iteration:'Когда подготовка к билду портит игру',
+ rules:'Bloodletting превращает HP в дополнительный урон, поэтому игроки заранее накапливали здоровье в ожидании способности.',
+ stages:[
+  {label:'Проблема и проверка',text:'Игрок пожаловался на затяжные бои при подготовке HP-билда. Я проверил это аналитикой: игроки действительно вкладывались в здоровье в ущерб текущему урону.'},
+  {label:'Решение',text:'Добавил Thick Skin: накопленные стаки Steel Heart дают бонус к скорости атаки при высоком HP. Здоровье получило боевую ценность ещё до появления Bloodletting — без изменения его редкости и правил выпадения способностей.'},
+  {label:'Новое взаимодействие',text:'После получения Bloodletting расход HP может опустить здоровье ниже 90% и отключить бонус скорости атаки. Лечение и вампиризм теперь поддерживают не только выживание, но и урон.'},
+ ],
+}:{
+ random:'Randomness with constraints',
+ randomText:'At the current content scale, I managed build availability through rarity-pool composition, ability prerequisites, upgrade caps and perk influence on offers. Dependent abilities unlock after their foundation, while unusable options, such as healing at full health, are excluded.',
+ choice:'A choice can pit immediate value against a future synergy: take Rapid Burst for frequent poison applications when poison is not yet available, or improve current damage for the next encounters.',
+ iteration:'When preparing for a build hurts the game',
+ rules:'Bloodletting converts HP into bonus damage, so players stacked health while waiting to acquire it.',
+ stages:[
+  {label:'Problem and verification',text:'A player reported drawn-out fights while preparing an HP build. I checked this against analytics: players were indeed investing in health at the expense of current damage.'},
+  {label:'Solution',text:'I added Thick Skin: accumulated Steel Heart stacks grant attack speed at high HP. Health gained offensive value before Bloodletting arrived, without changing its rarity or the ability drop rules.'},
+  {label:'New interaction',text:'Once acquired, Bloodletting can drain health below 90%, disabling the attack-speed bonus. Healing and lifesteal now sustain both survivability and damage.'},
+ ],
+};
+---
+<section class="case-wide build-progression">
+ <section class="build-section iteration">
+  <h4>{c.iteration}</h4>
+  <p class="rules">{c.rules}</p>
+  <ol class="iteration-case">{c.stages.map((stage,i)=><li class:list={['case-step',{'solution':i===1}]}><span class="step-number" aria-hidden="true">{i+1}</span><div><h5>{stage.label}</h5><p>{stage.text}</p></div></li>)}</ol>
+ </section>
+ <section class="build-section"><h4>{c.random}</h4><p>{c.randomText}</p><aside>{c.choice}</aside></section>
+</section>
+<style>
+ .build-progression{display:grid;gap:var(--space-8);padding-top:var(--space-4)}
+ .build-progression > :not(:first-child){border-top:1px solid var(--color-border);padding-top:var(--space-6)}
+ h4{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}
+ p{margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description)}
+ .build-section>p,aside{max-width:var(--prose-width)}
+ aside{margin-top:var(--space-4);border-left:3px solid var(--color-accent);padding:var(--space-4);background:var(--color-surface);font-size:var(--font-size-description)}
+ .rules{font-size:var(--font-size-caption)}
+ .iteration-case{display:grid;gap:var(--space-6);list-style:none;padding:0;margin:var(--space-6) 0 0}
+ .case-step{position:relative;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:var(--space-3)}
+ .case-step:not(:last-child)::after{content:'';position:absolute;left:.875rem;top:2rem;bottom:calc(-1 * var(--space-3));width:1px;background:var(--color-border)}
+ .step-number{font-size:1.25rem;color:var(--color-text-muted);text-align:center;line-height:1.4;font-variant-numeric:tabular-nums}
+ h5{margin:0;font-size:1.25rem;font-weight:var(--font-weight-semibold);line-height:1.4}
+ .case-step p{max-width:var(--prose-width);margin-top:var(--space-2)}
+ .solution .step-number,.solution h5{color:var(--color-accent)}
+ @media(max-width:600px){.case-step{grid-template-columns:1.5rem minmax(0,1fr)}.case-step:not(:last-child)::after{left:.6875rem}}
+</style>

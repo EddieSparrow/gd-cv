@@ -1,0 +1,101 @@
+---
+interface Props {
+  id?: string;
+  title: string;
+  description?: string;
+  open?: boolean;
+}
+
+const { id, title, description, open = false } = Astro.props;
+---
+
+<details id={id} class="mechanic-block" open={open}>
+  <summary>
+    <div class="block-heading">
+      <h3>{title}</h3>
+      {description && <p>{description}</p>}
+    </div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </summary>
+  <div class="mechanic-content"><slot /></div>
+</details>
+
+<style>
+  .mechanic-block {
+    scroll-margin-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .mechanic-block:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--color-accent);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .block-heading {
+    min-width: 0;
+  }
+
+  .block-heading p {
+    max-width: var(--prose-width);
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-description);
+    font-weight: var(--font-weight-regular);
+  }
+
+  svg {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+  }
+
+  details[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  .mechanic-content {
+    display: grid;
+    grid-template-columns: min(100%, var(--prose-width)) minmax(0, 1fr);
+    gap: var(--space-4) 0;
+    padding-bottom: var(--space-6);
+  }
+
+  .mechanic-content:empty {
+    display: none;
+  }
+
+  .mechanic-content > :global(*) {
+    grid-column: 1;
+    min-width: 0;
+    margin-block: 0;
+  }
+
+  .mechanic-content > :global(.case-wide) {
+    grid-column: 1 / -1;
+  }
+</style>

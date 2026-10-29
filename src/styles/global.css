@@ -11,7 +11,72 @@ body {
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-body);
-  line-height: 1.5;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--line-height-heading);
+  font-weight: var(--font-weight-semibold);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--font-size-title);
+}
+
+h2 {
+  font-size: var(--font-size-section);
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+.text-description {
+  font-size: var(--font-size-description);
+  color: var(--color-text-muted);
+}
+
+.text-caption,
+figcaption {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+.container {
+  width: min(var(--content-width), calc(100% - 2 * var(--page-gutter)));
+  margin-inline: auto;
+}
+
+/* Prose shares the page's left edge; .case-wide spans the full container. */
+.case-content {
+  display: grid;
+  grid-template-columns: min(100%, var(--prose-width)) minmax(0, 1fr);
+}
+
+.case-content > * {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.case-content > .case-wide {
+  grid-column: 1 / -1;
+}
+
+.case-content img,
+.case-content video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.case-content figure {
+  margin-inline: 0;
 }
 
 button,

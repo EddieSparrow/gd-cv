@@ -1,0 +1,56 @@
+---
+import BalanceLabDemo from './BalanceLabDemo.astro';
+const ru=Astro.currentLocale==='ru';
+const c=ru?{
+ title:'Как я заменил таблицы инструментом на данных игры',
+ intro:'Сильный билд при заданном составе и билд, который удаётся собрать из случайных предложений, — разные задачи баланса. Лаборатория позволяет проверять обе.',
+ rows:[
+  {label:'Проблема',text:'Сначала я использовал Excel, Google Sheets и дизайн-документацию. Изменение одной способности влияло на пул предложений, вероятность сборки и итоговую силу билдов. Поддерживать отдельные расчёты в актуальном состоянии становилось трудно.'},
+  {label:'Решение',text:'Я создал лабораторию на общих с игрой данных и формулах: каталогах способностей, характеристиках, правилах выдачи и наградах. Это убрало ручной перенос значений и позволило сравнивать направления на одинаковом бюджете выборов.'},
+ ],
+ tableTitle:'Что я проверяю в лаборатории',
+ columns:['Проверка','Что показывает'],
+ checks:[
+  ['Сила и доступность билда','Заданный состав без случайности — и 2 000 прогонов с игровыми предложениями, зависимостями и лимитами.'],
+  ['Сравнение направлений','Для каждого сценария — одиночная цель, толпа и босс — отдельно показываются медиана и диапазон P10–P90 рассчитанного DPS.'],
+  ['Развитие в забеге','Состав и урон перед волнами с учётом расписания наград и доступных выборов.'],
+  ['Проверка гипотез','Копии билдов и локальные изменения поддерживаемых параметров и лимитов без изменения баланса игры.'],
+ ],
+ note:'Симуляция использует описанную стратегию выбора улучшений и заданные условия боя. Результаты помогают находить перекосы и выбирать гипотезы для плейтестов; они не являются фактическим винрейтом игроков.',
+}:{
+ title:'Replacing spreadsheets with a tool built on game data',
+ intro:'A powerful fixed build and a build that random offers can reliably produce are different balance questions. The lab lets me evaluate both.',
+ rows:[
+  {label:'Problem',text:'I initially used Excel, Google Sheets and design documentation. Changing one ability affected the offer pool, build acquisition probabilities and final build power. Keeping separate calculations current became difficult.'},
+  {label:'Solution',text:'I built a lab using data and formulas shared with the game: ability catalogs, stats, offer rules and rewards. This removed manual value transfers and let me compare strategies at the same pick budget.'},
+ ],
+ tableTitle:'What I check in the lab',
+ columns:['Check','What it reveals'],
+ checks:[
+  ['Build power and availability','A fixed composition without randomness, alongside 2,000 trials using game offers, prerequisites and caps.'],
+  ['Strategy comparison','Each scenario — single target, crowd and boss — has its own median and P10–P90 range of calculated DPS.'],
+  ['Run development','Composition and damage before waves, accounting for rewards and available picks.'],
+  ['Hypothesis testing','Build copies and local changes to supported parameters and caps, without changing game balance.'],
+ ],
+ note:'The simulation uses an explicit upgrade-selection strategy and defined combat conditions. Results help identify imbalances and prioritize playtest hypotheses; they are not measured player win rates.',
+};
+---
+<section class="case-wide balance-lab">
+ <h4>{c.title}</h4>
+ <p class="intro">{c.intro}</p>
+ <dl>{c.rows.map((row,i)=><div class:list={['case-row',{'case-emphasis':i===1}]}><dt>{row.label}</dt><dd>{row.text}</dd></div>)}</dl>
+ <BalanceLabDemo />
+ <details class="lab-capabilities"><summary>{ru?'Возможности полной лаборатории':'Full lab capabilities'}</summary><div class="lab-table"><h5>{c.tableTitle}</h5><table><thead><tr>{c.columns.map(column=><th scope="col">{column}</th>)}</tr></thead><tbody>{c.checks.map(([check,result])=><tr><th scope="row">{check}</th><td>{result}</td></tr>)}</tbody></table></div></details>
+ <p class="note">{c.note}</p>
+</section>
+<style>
+ .balance-lab{display:grid;gap:var(--space-6);padding-top:var(--space-4)}h4{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}h5{margin:0 0 var(--space-4);font-size:var(--font-size-description)}
+ dl{display:grid;gap:var(--space-3);margin:0}.case-row{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:var(--space-4);padding:var(--space-4);border-left:3px solid var(--color-border)}
+ dt{font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);color:var(--color-text-muted);padding-top:.2rem}dd{margin:0;max-width:var(--prose-width);font-size:var(--font-size-description);color:var(--color-text-muted)}
+ .case-emphasis{background:var(--color-surface);border-left-color:var(--color-accent);border-radius:0 var(--radius-medium) var(--radius-medium) 0}.case-emphasis dt{color:var(--color-accent)}.case-emphasis dd{color:var(--color-text)}
+ table{width:100%;border-collapse:collapse;font-size:var(--font-size-description);text-align:left}th,td{padding:var(--space-4);border-bottom:1px solid var(--color-border);vertical-align:top}thead{background:var(--color-surface);font-size:var(--font-size-caption);color:var(--color-text-muted)}tbody th{width:28%;font-weight:var(--font-weight-medium)}td{color:var(--color-text-muted)}
+ .intro{margin:0;max-width:var(--prose-width);font-size:var(--font-size-description);color:var(--color-text-muted)}
+ .lab-capabilities summary{cursor:pointer;padding-block:var(--space-3);color:var(--color-text);font-size:var(--font-size-description)}.lab-capabilities .lab-table{margin-top:var(--space-4)}
+ .note{margin:0;max-width:var(--prose-width);font-size:var(--font-size-caption);color:var(--color-text-muted)}
+ @media(max-width:600px){.case-row{grid-template-columns:1fr;gap:var(--space-2)}dt{padding-top:0}th,td{padding:var(--space-3);font-size:var(--font-size-caption)}}
+</style>

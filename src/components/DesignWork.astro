@@ -1,0 +1,19 @@
+---
+const locale = Astro.currentLocale === 'ru' ? 'ru' : 'en';
+---
+
+<section class="case-wide design-work" aria-labelledby="design-work-title">
+  <h2 id="design-work-title">{locale === 'ru' ? 'Работа над геймдизайном' : 'Design Work'}</h2>
+  <div class="design-work-blocks"><slot /></div>
+</section>
+
+<style>
+  .design-work {
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-6);
+    letter-spacing: -0.025em;
+  }
+</style>

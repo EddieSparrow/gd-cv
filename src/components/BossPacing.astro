@@ -1,0 +1,78 @@
+---
+import BossFinishRace from '@/components/BossFinishRace.astro';
+import BossBalanceMethod from '@/components/BossBalanceMethod.astro';
+const ru=Astro.currentLocale==='ru';
+const c=ru?{
+ title:'Rotfather: знакомые правила в неудобном сочетании',
+ goal:'Задача — изменить привычный подход к бою',
+ goalText:'К этому острову игрок уже освоил базовые механики. Я хотел изменить привычный подход: медленный босс, яд и постоянно возвращающиеся саммоны должны были создавать давление и побуждать экспериментировать с тактикой и билдом.',
+ conflict:'Тактический конфликт — безопасного универсального ответа нет',
+ conflictText:'Держаться подальше от захвата мешают саммоны: они перекрывают прямую стрельбу, а при уничтожении взрываются ядом. При этом их устранение лишает босса возможности съесть их и восстановить здоровье.',
+ build:'Даже удобное улучшение может потребовать пересмотра привычек. Автоатака в движении позволяет стрелять во время отступления, но способна уничтожить саммона в неудачный момент.',
+ diagram:'Один состав — несколько взаимосвязанных угроз',
+ alt:'Игрок, саммоны между ним и Rotfather. Саммоны перекрывают прямую стрельбу. Их уничтожение вызывает ядовитые взрывы, но лишает босса источника лечения. Сближение с боссом опасно захватом.',
+ player:'Игрок',summons:'Саммоны',boss:'Rotfather',shot:'Стрельба перекрыта',grab:'Вблизи — захват',
+ choices:[{title:'Оставить саммонов',text:'Помеха для стрельбы и источник лечения босса.'},{title:'Уничтожить саммонов',text:'Ядовитые взрывы требуют учитывать момент и позицию.'}],
+ note:'Схема взаимодействий; позиции и количество саммонов условны.',
+ iterationTitle:'Как я сделал медленного босса опасным',
+ readabilityText:'Игрок уже встречал похожих ядовитых врагов. Я использовал знакомое поведение, анимации и визуальный язык без дополнительных телеграфов; новым усложнением стало воскрешение саммонов.',
+ iteration:'Первые тесты показали, что босс почти не мог схватить игрока. Я добавил ускорение при сближении, настроив скорость и дистанции под размеры арены и мобильного экрана.',
+}: {
+ title:'Rotfather: familiar rules in an uncomfortable combination',
+ goal:'The goal: change the player’s usual approach',
+ goalText:'By this island, the player has learned the basic mechanics. I wanted to change their usual approach: a slow boss, poison and repeatedly returning summons were intended to create pressure and encourage experimentation with tactics and builds.',
+ conflict:'A tactical conflict with no universally safe answer',
+ conflictText:'Summons complicate keeping clear of the grab: they block direct shots and explode with poison when destroyed. Killing them also denies the boss a chance to eat them and recover health.',
+ build:'Even a convenient upgrade can require a change in habits. Attacking while moving allows shots during retreat, but can kill a summon at the wrong moment.',
+ diagram:'One formation, several connected threats',
+ alt:'The player faces Rotfather with summons between them. Summons block direct shots. Destroying them causes poison explosions but removes a source of boss healing. Moving close to the boss risks a grab.',
+ player:'Player',summons:'Summons',boss:'Rotfather',shot:'Shots blocked',grab:'Close range: grab',
+ choices:[{title:'Leave the summons alive',text:'They obstruct shots and can heal the boss.'},{title:'Destroy the summons',text:'Poison explosions make timing and position matter.'}],
+ note:'Interaction diagram; positions and summon counts are illustrative.',
+ iterationTitle:'Making a slow boss dangerous',
+ readabilityText:'Players have already encountered similar poisonous enemies. I used familiar behavior, animations and visual language without additional telegraphs; reviving summons introduced the new complication.',
+ iteration:'Early tests showed that the boss could barely catch the player. I added acceleration at close range, tuning speed and distances around the arena and mobile-screen space.',
+};
+---
+<section class="case-wide boss-pacing" id={`boss-pacing-${ru?'ru':'en'}`} aria-labelledby={`boss-pacing-title-${ru?'ru':'en'}`}>
+ <h4 id={`boss-pacing-title-${ru?'ru':'en'}`}>{c.title}</h4>
+ <section class="case-part"><h5>{c.goal}</h5><p>{c.goalText}</p></section>
+ <section class="case-part">
+  <h5>{c.conflict}</h5><p>{c.conflictText}</p><p>{c.build}</p><p>{c.readabilityText}</p>
+  <figure class="conflict-diagram">
+   <figcaption>{c.diagram}</figcaption>
+   <svg viewBox="0 0 800 300" role="img" aria-label={c.alt}>
+    <rect x="15" y="15" width="770" height="270" rx="18" class="floor"/>
+    <path d="M170 150H535" class="shot"/>
+    <g class="player" transform="translate(140 150)"><circle r="23"/><path d="m10 0-18-10 4 10-4 10Z"/><text y="55">{c.player}</text></g>
+    {[{x:335,y:100},{x:380,y:155},{x:335,y:210}].map(pos=><g transform={`translate(${pos.x} ${pos.y})`} class="summon"><circle r="40" class="poison"/><circle r="17"/><path d="M0-9V2m0 4v3"/></g>)}
+    <text x="355" y="48">{c.summons}</text><text x="290" y="270">{c.shot}</text>
+    <g class="boss" transform="translate(610 150)"><circle r="76" class="grab-range"/><circle r="40"/><path d="m-18 0 18 16 18-16"/><text y="-97">{c.boss}</text></g>
+    <text x="610" y="270">{c.grab}</text>
+   </svg>
+   <div class="choices">{c.choices.map(choice=><div><strong>{choice.title}</strong><p>{choice.text}</p></div>)}</div>
+   <p class="diagram-note">{c.note}</p>
+  </figure>
+ </section>
+ <section class="case-part"><h5>{c.iterationTitle}</h5><aside>{c.iteration}</aside></section>
+ <section class="case-part balance-case"><BossBalanceMethod /><BossFinishRace /></section>
+</section>
+<style>
+ .boss-pacing{display:grid;gap:var(--space-8);padding-top:var(--space-4);margin-top:var(--space-8)!important;border-top:1px solid var(--color-border);padding-top:var(--space-8);scroll-margin-top:var(--space-6)}
+ h4{margin:0;font-size:clamp(1.5rem,1.125rem + 1vw,2rem);line-height:1.4}
+ h5{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}
+ .case-part{border-top:1px solid var(--color-border);padding-top:var(--space-6)}
+ .case-part>p,aside{max-width:var(--prose-width)}
+ p{margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description)}
+ aside{margin-top:var(--space-4);padding:var(--space-4);border-left:3px solid var(--color-accent);background:var(--color-surface);font-size:var(--font-size-description)}
+ .conflict-diagram{margin:var(--space-6) 0 0;padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface)}
+ figcaption{font-size:var(--font-size-caption);font-weight:600}svg{display:block;width:100%;height:auto;margin-top:var(--space-3)}
+ .floor{fill:var(--color-background);stroke:var(--color-border)}.shot{stroke:var(--color-accent);stroke-width:3;stroke-dasharray:7 5}
+ .player circle{fill:var(--color-accent)}.player path{fill:var(--color-surface)}
+ .summon>circle:not(.poison),.boss>circle:not(.grab-range){fill:var(--color-surface);stroke:#dca572;stroke-width:2}.summon path,.boss path{fill:none;stroke:#dca572;stroke-width:2}
+ .poison{fill:#7d986b22;stroke:#8ca77c;stroke-dasharray:5 5}.grab-range{fill:#dca57211;stroke:#dca572;stroke-dasharray:5 5}
+ svg text{fill:var(--color-text-muted);font:17px system-ui,sans-serif;text-anchor:middle}
+ .choices{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);border-top:1px solid var(--color-border);padding-top:var(--space-4)}
+ .choices strong{font-size:var(--font-size-description)}.choices p{font-size:var(--font-size-caption);margin-top:var(--space-2)}.diagram-note,.case-part>.context{font-size:var(--font-size-caption)}
+ @media(max-width:550px){.choices{grid-template-columns:1fr}.conflict-diagram{padding:var(--space-3)}svg text{font-size:20px}}
+</style>

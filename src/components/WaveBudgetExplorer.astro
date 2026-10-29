@@ -1,0 +1,186 @@
+---
+import { buildWave, enemies } from './waveBudgetModel';
+const ru = Astro.currentLocale === 'ru';
+const id = `wave-budget-${ru ? 'ru' : 'en'}`;
+const c = ru ? {
+  label:'Попробуйте сами',title:'Как бюджет превращается в состав волны',
+  intro:'Измените бюджет или профиль. Сравните одну и ту же закупку до лимитов и после: лишние тяжёлые цели заменяются сопровождением за те же очки.',
+  budget:'Бюджет волны',profile:'Профиль',profiles:['Тяжёлые враги','Микс','Мелочь и призывы'],
+  limits:'Изменить лимиты',big:'Максимум громил',armored:'Максимум бронированных',defaults:'В игре: 2 громилы и 4 бронированных на целую волну.',
+  enemy:'Противник / роль',price:'Цена',before:'До лимитов',after:'С лимитами',delta:'Разница',total:'Всего',
+  points:'очк.',count:'врагов',spent:'Потрачено очков',rerouted:'Перераспределено',units:'Врагов в волне',
+  roles:{heavy:'Тяжёлый',ranged:'Дальний бой',burst:'Взрывной',melee:'Ближний бой'},
+  reroll:'Другой состав',reset:'Сбросить',
+  status:'{points} очк. из лишних тяжёлых целей направлено в сопровождение. Бюджет волны сохранён.',
+  noChange:'При этих настройках состав укладывается в лимиты. Увеличьте бюджет, выберите тяжёлый профиль или уменьшите лимиты.',
+  scope:'Упрощённая демонстрация состава всей волны, не одновременно активных врагов. Сложность боя здесь не рассчитывается.',
+  modelTitle:'Что показывает этот пример',
+  model:'Учебная модель встречи «Громилы с прикрытием». Цены, распределение очков между ролями, смещения профилей и стандартные лимиты взяты из генератора игры. Выбор состава адаптирован для этого примера; лимиты применяются к одной и той же закупке.',
+  exclusions:'Здесь нет элит, призывов, открытия врагов по волнам, расписания спауна, скейлинга характеристик и директора. Числа в таблице — вся волна, а не одновременно активные враги. Это демонстрация состава, а не расчёт сложности боя.',
+} : {
+  label:'Try it yourself',title:'Turn a wave budget into an enemy composition',
+  intro:'Change the budget or profile. Compare the same purchase before and after caps: excess heavy targets are replaced by support at the same point cost.',
+  budget:'Wave budget',profile:'Profile',profiles:['Heavy enemies','Mixed','Swarm & summons'],
+  limits:'Adjust enemy caps',big:'Maximum brutes',armored:'Maximum armored',defaults:'In-game defaults: 2 brutes and 4 armored skeletons per whole wave.',
+  enemy:'Enemy / role',price:'Cost',before:'Before caps',after:'With caps',delta:'Change',total:'Total',
+  points:'pts',count:'enemies',spent:'Points spent',rerouted:'Reallocated',units:'Enemies in the wave',
+  roles:{heavy:'Heavy',ranged:'Ranged',burst:'Burst',melee:'Melee'},
+  reroll:'Another composition',reset:'Reset',
+  status:'{points} pts from excess heavy targets have been reinvested in support. The wave budget is preserved.',
+  noChange:'This composition already fits the caps. Increase the budget, choose the heavy profile or lower the caps to see their effect.',
+  scope:'A simplified demonstration of the entire wave composition, not simultaneous enemies. Combat difficulty is not calculated here.',
+  modelTitle:'What this example shows',
+  model:'An educational model of the “Brutes with cover” encounter. Costs, role allocation, profile biases and default caps come from the game generator. Composition selection is adapted for this example; caps are applied to the same initial purchase.',
+  exclusions:'Elites, summons, wave unlocks, spawn scheduling, stat scaling and the director are excluded. Counts describe the entire wave, not simultaneous enemies. This demonstrates composition, not combat difficulty.',
+};
+const initial = buildWave(96, 'heavy');
+const count = (values: number[]) => values.reduce((a,b)=>a+b,0);
+---
+<figure class="budget-figure">
+  <wave-budget-explorer data-ru={ru} data-points={c.points} data-status-template={c.status} data-no-change={c.noChange}>
+    <header class="explorer-heading"><p class="eyebrow">{c.label}</p><p class="explorer-title">{c.title}</p><p>{c.intro}</p></header>
+    <div class="controls">
+      <div class="budget-control">
+        <div class="budget-label"><label for={`${id}-amount`}>{c.budget}</label><output for={`${id}-amount`} data-budget-output>96 <span>{c.points}</span></output></div>
+        <input id={`${id}-amount`} data-budget type="range" min="12" max="108" step="1" value="96" />
+        <div class="range-marks"><span>12</span><div class="presets">{[24,48,96].map(value=><button type="button" data-preset={value} aria-pressed={value===96}>{value}</button>)}</div><span>108</span></div>
+      </div>
+      <div class="profile-control"><label for={`${id}-profile`}>{c.profile}</label><select id={`${id}-profile`} data-profile>{['heavy','mixed','swarm'].map((profile,i)=><option value={profile}>{c.profiles[i]}</option>)}</select></div>
+    </div>
+    <details class="limits">
+      <summary>{c.limits}</summary>
+      <div class="limit-fields">
+        <label for={`${id}-big`}>{c.big}<input id={`${id}-big`} data-big type="number" value="2" min="0" max="6" step="1" /></label>
+        <label for={`${id}-armored`}>{c.armored}<input id={`${id}-armored`} data-armored type="number" value="4" min="0" max="8" step="1" /></label>
+      </div>
+      <p>{c.defaults}</p>
+    </details>
+    <div class="metrics">
+      <div><span>{c.spent}</span><strong data-spent>96 / 96</strong></div>
+      <div><span>{c.rerouted}</span><strong><span data-rerouted>{initial.rerouted}</span> <small>{c.points}</small></strong></div>
+      <div><span>{c.units}</span><strong><span data-before-count>{count(initial.before)}</span> → <span data-after-count>{count(initial.after)}</span></strong></div>
+    </div>
+    <p class="scope-note">{c.scope}</p>
+    <div class="table-wrap" role="region" aria-label={c.title} tabindex="0">
+      <table>
+        <caption class="sr-only">{c.title}</caption>
+        <thead><tr><th scope="col">{c.enemy}</th><th scope="col">{c.price}</th><th scope="col">{c.before}</th><th scope="col">{c.after}</th><th scope="col">{c.delta}</th></tr></thead>
+        <tbody>{enemies.map((enemy,i)=>{
+          const difference=initial.after[i]-initial.before[i];
+          return <tr data-enemy={i} data-changed={difference!==0}>
+            <th scope="row">{ru?enemy.ru:enemy.en}<span class="role-label">{c.roles[enemy.role]}</span></th>
+            <td>{enemy.price}</td>
+            <td><span data-before>{initial.before[i]}</span><small data-before-points>{initial.before[i]*enemy.price} {c.points}</small></td>
+            <td><span data-after>{initial.after[i]}</span><small data-after-points>{initial.after[i]*enemy.price} {c.points}</small></td>
+            <td class="delta" data-delta data-direction={Math.sign(difference)}>{difference>0?`+${difference}`:difference||'—'}</td>
+          </tr>;
+        })}</tbody>
+        <tfoot><tr><th scope="row">{c.total}</th><td></td><td><span data-total-before>{count(initial.before)}</span><small data-total-before-points>96 {c.points}</small></td><td><span data-total-after>{count(initial.after)}</span><small data-total-after-points>96 {c.points}</small></td><td data-total-delta>{count(initial.after)-count(initial.before)>0?'+':''}{count(initial.after)-count(initial.before)}</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="explorer-footer"><p class="status" data-status aria-live="polite" aria-atomic="true">{c.status.replace('{points}',String(initial.rerouted))}</p><div class="actions"><button type="button" data-reroll>{c.reroll}</button><button type="button" data-reset>{c.reset}</button></div></div>
+    <details class="model-note"><summary>{c.modelTitle}</summary><p>{c.model}</p><p>{c.exclusions}</p></details>
+    <noscript><p class="no-js">{ru?'Для изменения параметров включите JavaScript. Выше показан рассчитанный пример для бюджета 96.':'Enable JavaScript to adjust the parameters. The table shows a calculated example for a budget of 96.'}</p></noscript>
+  </wave-budget-explorer>
+</figure>
+
+<script>
+  import { buildWave, enemies, type Profile } from './waveBudgetModel';
+  class WaveBudgetExplorer extends HTMLElement {
+    private controller?: AbortController;
+    private seed=37;
+    connectedCallback() {
+      this.controller?.abort();this.controller=new AbortController();const {signal}=this.controller;
+      this.querySelectorAll('input,select').forEach(control=>control.addEventListener('input',()=>this.update(),{signal}));
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(button=>button.addEventListener('click',()=>{this.field('[data-budget]').value=button.dataset.preset!;this.update();},{signal}));
+      this.querySelector('[data-reroll]')?.addEventListener('click',()=>{this.seed+=7919;this.update();},{signal});
+      this.querySelector('[data-reset]')?.addEventListener('click',()=>{
+        this.seed=37;this.field('[data-budget]').value='96';this.field('[data-profile]').value='heavy';this.field('[data-big]').value='2';this.field('[data-armored]').value='4';this.update();
+      },{signal});
+    }
+    disconnectedCallback(){this.controller?.abort();}
+    private field(selector:string){return this.querySelector<HTMLInputElement|HTMLSelectElement>(selector)!;}
+    private put(selector:string,value:number|string){this.querySelector<HTMLElement>(selector)!.textContent=String(value);}
+    private update(){
+      const big=this.field('[data-big]'),armored=this.field('[data-armored]');
+      // Empty number fields may occur while editing; keep the last valid table.
+      if(!big.value||!armored.value||!big.checkValidity()||!armored.checkValidity())return;
+      const result=buildWave(Number(this.field('[data-budget]').value),this.field('[data-profile]').value as Profile,this.seed,Number(big.value),Number(armored.value));
+      const points=this.dataset.points!,sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
+      const beforeCount=sum(result.before),afterCount=sum(result.after),delta=afterCount-beforeCount;
+      this.put('[data-budget-output]',`${result.budget} ${points}`);
+      this.put('[data-spent]',`${result.budget} / ${result.budget}`);
+      this.put('[data-rerouted]',result.rerouted);
+      this.put('[data-before-count]',beforeCount);this.put('[data-after-count]',afterCount);
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.preset)===result.budget)));
+      this.querySelectorAll<HTMLElement>('[data-enemy]').forEach(row=>{
+        const i=Number(row.dataset.enemy),before=result.before[i],after=result.after[i],change=after-before;
+        const put=(selector:string,value:number|string)=>{row.querySelector<HTMLElement>(selector)!.textContent=String(value);};
+        row.dataset.changed=String(change!==0);put('[data-before]',before);put('[data-after]',after);
+        put('[data-before-points]',`${before*enemies[i].price} ${points}`);put('[data-after-points]',`${after*enemies[i].price} ${points}`);
+        put('[data-delta]',change>0?`+${change}`:change||'—');row.querySelector<HTMLElement>('[data-delta]')!.dataset.direction=String(Math.sign(change));
+      });
+      this.put('[data-total-before]',beforeCount);this.put('[data-total-after]',afterCount);
+      this.put('[data-total-before-points]',`${result.budget} ${points}`);this.put('[data-total-after-points]',`${result.budget} ${points}`);
+      this.put('[data-total-delta]',delta>0?`+${delta}`:delta||'—');
+      this.put('[data-status]',result.rerouted?this.dataset.statusTemplate!.replace('{points}',String(result.rerouted)):this.dataset.noChange!);
+    }
+  }
+  if(!customElements.get('wave-budget-explorer'))customElements.define('wave-budget-explorer',WaveBudgetExplorer);
+</script>
+
+<style>
+  .scope-note{margin:var(--space-3) 0;max-width:var(--prose-width);font-size:var(--font-size-caption);color:var(--color-text-muted)}
+  .budget-figure { margin: var(--space-6) 0 0; }
+  wave-budget-explorer { display: block; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-medium); background: var(--color-surface); overflow: hidden; }
+  .explorer-heading { padding: var(--space-6) var(--space-6) 0; }
+  p { margin: 0 0 var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-caption); }
+  p:last-child { margin-bottom: 0; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .045em; }
+  .explorer-title { color: var(--color-text); font-weight: var(--font-weight-semibold); font-size: 1.125rem; }
+  .controls { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-8); padding: var(--space-6); }
+  label { display: block; color: var(--color-text-muted); font-size: var(--font-size-caption); }
+  .budget-label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+  output { font-size: 1.25rem; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+  output span { font-size: var(--font-size-caption); font-weight: var(--font-weight-regular); color: var(--color-text-muted); }
+  input[type='range'] { display: block; width: 100%; margin: var(--space-4) 0 var(--space-2); accent-color: var(--color-accent); cursor: pointer; }
+  .range-marks { display: flex; align-items: center; justify-content: space-between; color: var(--color-text-muted); font-size: .75rem; }
+  .presets { display: flex; gap: var(--space-2); }
+  button,select,input[type='number'] { border: 1px solid var(--color-border); border-radius: var(--radius-small); color: var(--color-text); background: var(--color-background); font-size: var(--font-size-caption); }
+  button { padding: var(--space-2) var(--space-3); cursor: pointer; }
+  button:hover { border-color: var(--color-accent); }
+  .presets button { padding: var(--space-1) var(--space-2); font-size: .75rem; }
+  .presets button[aria-pressed='true'] { color: var(--color-accent); border-color: var(--color-accent); }
+  select { width: 100%; margin-top: var(--space-2); min-height: 2.75rem; padding: var(--space-2); }
+  .limits { margin: 0 var(--space-6) var(--space-6); }
+  summary { cursor: pointer; color: var(--color-text-muted); font-size: var(--font-size-caption); }
+  .limit-fields { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-block: var(--space-3); }
+  .limit-fields label { display: flex; align-items: center; gap: var(--space-3); }
+  input[type='number'] { width: 4rem; padding: var(--space-2); }
+  .metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: var(--space-4) var(--space-6); border-block: 1px solid var(--color-border); background: var(--color-background); gap: var(--space-4); }
+  .metrics > div > span { display: block; color: var(--color-text-muted); font-size: var(--font-size-caption); }
+  .metrics strong { display: block; margin-top: var(--space-1); font-size: 1.25rem; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .metrics small { font-size: var(--font-size-caption); font-weight: var(--font-weight-regular); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: var(--font-size-caption); font-variant-numeric: tabular-nums; }
+  th,td { padding: var(--space-3) var(--space-4); text-align: right; border-bottom: 1px solid var(--color-border); }
+  th:first-child { text-align: left; padding-left: var(--space-6); }
+  th:last-child,td:last-child { padding-right: var(--space-6); }
+  thead th { font-weight: var(--font-weight-medium); color: var(--color-text-muted); font-size: .75rem; }
+  tbody th { font-weight: var(--font-weight-medium); }
+  .role-label,td small { display: block; font-size: .75rem; color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
+  td > span { font-weight: var(--font-weight-medium); }
+  tr[data-changed='true'] { background: color-mix(in srgb,var(--color-accent) 5%,transparent); }
+  .delta { color: var(--color-text-muted); }
+  .delta[data-direction='1'] { color: var(--color-accent); font-weight: var(--font-weight-semibold); }
+  .delta[data-direction='-1'] { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+  tfoot th,tfoot td { border-bottom: 0; font-weight: var(--font-weight-semibold); }
+  .explorer-footer { padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+  .status { min-height: 3.2em; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .model-note { padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); }
+  .model-note p { margin-top: var(--space-3); max-width: var(--prose-width); }
+  .no-js { padding: var(--space-4) var(--space-6); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media(max-width:600px){ .controls { grid-template-columns: 1fr; gap: var(--space-4); } .metrics { gap: var(--space-2); } .metrics strong { font-size: 1rem; } .explorer-heading,.explorer-footer,.model-note { padding-inline: var(--space-4); } .controls,.metrics { padding: var(--space-4); } .limits { margin-inline: var(--space-4); } .metrics > div > span { font-size: .75rem; } }
+</style>

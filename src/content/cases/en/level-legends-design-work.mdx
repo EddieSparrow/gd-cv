@@ -1,0 +1,33 @@
+import MechanicBlock from '@/components/MechanicBlock.astro';
+import InfiniteIslandDesign from '@/components/InfiniteIslandDesign.astro';
+import BossPacing from '@/components/BossPacing.astro';
+import DungeonCombatDesign from '@/components/DungeonCombatDesign.astro';
+import CoreCombatDesign from '@/components/CoreCombatDesign.astro';
+import BuildProgressionDesign from '@/components/BuildProgressionDesign.astro';
+import FirstIslandDesign from '@/components/FirstIslandDesign.astro';
+import BalanceLabDesign from '@/components/BalanceLabDesign.astro';
+
+<MechanicBlock id="infinite-island" title="01 — Infinite Island" description="A mode created end to end: controlled encounter generation, pacing and progression.">
+  <InfiniteIslandDesign />
+</MechanicBlock>
+
+<MechanicBlock id="combat-design" title="02 — Combat Systems & Bosses" description="Tactical decisions with automatic attacks: positioning, ability interactions and the design of Rotfather.">
+  <CoreCombatDesign />
+  <BossPacing />
+</MechanicBlock>
+
+<MechanicBlock id="build-progression" title="03 — Builds & Progression" description="How I connected ability power, build acquisition probabilities and player progression pacing.">
+  <BuildProgressionDesign />
+</MechanicBlock>
+
+<MechanicBlock id="first-time-experience" title="04 — First-Time Player Experience" description="How I designed learning and a sense of danger within a requirement to guarantee victory.">
+  <FirstIslandDesign />
+</MechanicBlock>
+
+<MechanicBlock id="dungeon-combat" title="05 — Co-op Boss Raid" description="How I adapted build progression and the mobile camera for two players fighting bosses.">
+  <DungeonCombatDesign />
+</MechanicBlock>
+
+<MechanicBlock id="balance-lab" title="06 — Balance Lab" description="A custom tool for evaluating build power and availability using current game data.">
+  <BalanceLabDesign />
+</MechanicBlock>

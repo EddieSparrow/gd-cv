@@ -1,0 +1,47 @@
+---
+interface Props { eyebrow: string; title: string }
+const { eyebrow, title } = Astro.props;
+const ru=Astro.currentLocale==='ru';
+const questions=ru?[
+  {
+    question:'Что меняется при переходе на следующий уровень?',
+    answer:'Заново формируются составы волн и набор боссов, меняются арена и профиль противников — последние два не повторяются подряд. Рост требований задаётся характеристиками врагов и бюджетом волн. Каждый третий уровень расширяется с 25 до 50 волн и включает трёх боссов вместо двух.',
+  },
+  {
+    question:'Зачем сохранять сгенерированный состав между попытками?',
+    answer:'Состав волн и боссы определяются при генерации уровня и сохраняются до перехода на следующий. Это позволяет игроку изучить конкретный набор угроз, подобрать под него билд и тактику, а затем проверить решение в повторной попытке. Поражение становится поводом скорректировать подход с учётом уже полученного опыта.',
+  },
+  {
+    question:'Зачем игроку продвигаться дальше?',
+    answer:'Следующий уровень предлагает новый набор встреч и проверку билда при возросших требованиях. Продвижение также повышает награды за победу: бонус постепенно достигает +20% на 31-м уровне и далее сохраняется. Так новый вызов сопровождается понятной прибавкой к награде.',
+  },
+]:[
+  {
+    question:'What changes on the next level?',
+    answer:'Wave compositions and the boss roster are generated anew, while the arena and enemy profile change without repeating back to back. Enemy stats and wave budgets govern the rising challenge. Every third level expands from 25 to 50 waves and includes three bosses instead of two.',
+  },
+  {
+    question:'Why preserve the generated composition across attempts?',
+    answer:'Wave compositions and bosses are determined when a level is generated and retained until the player advances. Players can learn that specific set of threats, choose a build and tactics around it, then test their approach on a retry. Defeat becomes an opportunity to adapt using what they have learned.',
+  },
+  {
+    question:'Why keep progressing?',
+    answer:'The next level offers a new set of encounters and a test of the player’s build against higher demands. Progress also increases victory rewards: the bonus gradually reaches +20% at level 31 and stays at that cap. A new challenge comes with a clear increase in rewards.',
+  },
+];
+---
+<section class="level-progression" aria-labelledby={`progression-title-${ru?'ru':'en'}`}>
+  <p class="decision-eyebrow">{eyebrow}</p>
+  <h5 id={`progression-title-${ru?'ru':'en'}`}>{title}</h5>
+  <dl>{questions.map(item=><div class="progression-question"><dt>{item.question}</dt><dd>{item.answer}</dd></div>)}</dl>
+</section>
+
+<style>
+  .level-progression { max-width:var(--prose-width); }
+  .decision-eyebrow { margin:0 0 var(--space-2);color:var(--color-text-muted);font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);letter-spacing:.045em;text-transform:uppercase; }
+  h5 { margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);font-weight:var(--font-weight-semibold);line-height:var(--line-height-body); }
+  dl { margin:var(--space-6) 0 0; }
+  .progression-question + .progression-question { margin-top:var(--space-6); }
+  dt { font-size:var(--font-size-description);font-weight:var(--font-weight-semibold); }
+  dd { margin:var(--space-2) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description); }
+</style>

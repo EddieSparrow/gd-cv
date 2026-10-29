@@ -1,0 +1,64 @@
+---
+import BossAdaptationDiagram from './BossAdaptationDiagram.astro';
+interface Props { eyebrow: string; title: string }
+const { eyebrow, title }=Astro.props;
+const ru=Astro.currentLocale==='ru';
+const c=ru?{
+  intro:'Знакомые боссы должны были работать на разных этапах забега, когда возможности билда и готовность игрока уже отличаются. Я адаптировал боссов из общего пула под три роли: базовая проверка движения, проверка исполнения и бой, требующий осознанного подхода.',
+  rolesTitle:'Какие требования предъявляет каждый босс?',
+  roles:[
+    {rank:'Первый босс',title:'Двигаться',text:'Низкие требования к специальной тактике и точности исполнения. Основная задача — реагировать на угрозы и продолжать движение.'},
+    {rank:'Второй босс',title:'Исполнять',text:'Выше требования к уклонению и позиционированию. Успех сильнее зависит от качества исполнения; специальная тактика требуется реже.'},
+    {rank:'Третий босс',title:'Выбирать подход',text:'Механики чаще требуют тактического решения. Цена ошибки значительно выше, а победа должна оставаться достижимой.'},
+  ],
+  rolesNote:'Это ориентиры адаптации: конкретные требования зависят от механик выбранного босса.',
+  exampleTitle:'Как меняется знакомый босс? Пример Rotfather',
+  common:'Основа босса сохраняется, а новые механики последовательно усложняют движение: от соблюдения дистанции до планирования пути отхода.',
+  versions:[
+    {rank:'Босс 1',title:'Соблюдать дистанцию',mechanics:'Медленный босс без ротмассов и ядовитого потока.',intent:'Отступать от захвата: свободное пространство позволяет поддерживать дистанцию.'},
+    {rank:'Босс 2',title:'Выбирать обход',mechanics:'Ротмассы мешают стрельбе и взрываются ядом при гибели. При ≤50% HP босс может поедать их для лечения.',intent:'Выбрать обход и момент убийства саммонов: очистить путь, избегая ядовитых взрывов.'},
+    {rank:'Босс 3',title:'Зайти за спину',mechanics:'К тем же саммонам добавляется ядовитый поток. Положение босса меняет доступные пути отхода.',intent:'Во время потока пройти между саммонами и зайти за спину босса, сохраняя дистанцию от захвата.'},
+  ],
+  intent:'Решение игрока',
+}: {
+  intro:'Familiar bosses needed to work at different points in a run, as the player’s build and readiness evolved. I adapted bosses from the shared pool to three roles: a basic movement check, an execution check and a fight that calls for a deliberate approach.',
+  rolesTitle:'What does each boss ask of the player?',
+  roles:[
+    {rank:'First boss',title:'Keep moving',text:'Low demands on specialized tactics and precise execution. The main task is to react to threats and keep moving.'},
+    {rank:'Second boss',title:'Execute well',text:'Higher demands on dodging and positioning. Success depends more on execution, with less frequent need for specialized tactics.'},
+    {rank:'Third boss',title:'Choose an approach',text:'Mechanics more often demand a tactical solution. Mistakes are much more costly, while victory should remain within reach.'},
+  ],
+  rolesNote:'These are adaptation goals; specific demands depend on each boss’s mechanics.',
+  exampleTitle:'How does a familiar boss change? Rotfather',
+  common:'The boss retains its core identity while added mechanics progressively change movement demands, from keeping distance to planning an escape route.',
+  versions:[
+    {rank:'Boss 1',title:'Keep your distance',mechanics:'A slow boss without rotmasses or a poison stream.',intent:'Retreat from the grab: open space allows the player to keep their distance.'},
+    {rank:'Boss 2',title:'Choose a route',mechanics:'Rotmasses obstruct shots and explode with poison on death. At ≤50% HP, the boss can consume them to heal.',intent:'Choose a route and when to kill summons: clear the way while avoiding poison explosions.'},
+    {rank:'Boss 3',title:'Move behind the boss',mechanics:'A poison stream joins the same summons. The boss’s position changes the available escape routes.',intent:'While the stream is active, pass between the summons and move behind the boss, keeping clear of the grab.'},
+  ],
+  intent:'Player decision',
+};
+---
+
+<section class="boss-adaptation" aria-labelledby={`boss-adaptation-${ru?'ru':'en'}`}>
+  <div class="boss-copy"><p class="decision-eyebrow">{eyebrow}</p><h5 id={`boss-adaptation-${ru?'ru':'en'}`}>{title}</h5><p>{c.intro}</p><h6>{c.rolesTitle}</h6></div>
+  <div class="boss-roles">{c.roles.map(role=><div class="boss-role"><p class="rank-label">{role.rank}</p><h6>{role.title}</h6><p>{role.text}</p></div>)}</div>
+  <p class="boss-note">{c.rolesNote}</p>
+  <div class="boss-copy"><h6>{c.exampleTitle}</h6><p>{c.common}</p></div>
+  <BossAdaptationDiagram versions={c.versions} title={c.exampleTitle} intentLabel={c.intent} ru={ru} />
+
+</section>
+
+<style>
+  .boss-copy,.boss-note { max-width:var(--prose-width); }
+  .decision-eyebrow,.rank-label { margin:0 0 var(--space-2);color:var(--color-text-muted);font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);letter-spacing:.045em;text-transform:uppercase; }
+  h5 { margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);font-weight:var(--font-weight-semibold);line-height:var(--line-height-body); }
+  h6 { margin:0;font-size:var(--font-size-description);font-weight:var(--font-weight-semibold); }
+  .boss-copy > p:not(.decision-eyebrow) { margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description); }
+  .boss-copy > h6 { margin-top:var(--space-6); }
+  .boss-roles { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-4); }
+  .boss-role { border-top:2px solid var(--color-accent);padding-top:var(--space-4); }
+  .boss-role > p:last-child { margin:var(--space-2) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description); }
+  .boss-note { margin:var(--space-4) 0 0;color:var(--color-text-muted);font-size:var(--font-size-caption); }
+  @media(max-width:760px){.boss-roles{grid-template-columns:1fr}}
+</style>

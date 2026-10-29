@@ -1,0 +1,37 @@
+---
+const locale = Astro.currentLocale ?? 'en';
+// EN lives at the root; RU uses Astro's configured /ru/ prefix.
+const path = Astro.url.pathname.replace(/^\/ru(?:\/|$)/, '/').replace(/^\//, '');
+const targetLocale = locale === 'ru' ? 'en' : 'ru';
+const href = locale === 'ru' ? `/${path}` : `/ru/${path}`;
+---
+
+<a class="language-switch" href={href} hreflang={targetLocale} aria-label={locale === 'ru' ? 'Switch to English' : 'Переключить на русский'}>
+  <span lang="en" class:list={{ active: locale === 'en' }} aria-hidden="true">EN</span>
+  <span aria-hidden="true">/</span>
+  <span lang="ru" class:list={{ active: locale === 'ru' }} aria-hidden="true">RU</span>
+</a>
+
+<style>
+  .language-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1;
+    min-height: 2.75rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-weight: var(--font-weight-regular);
+  }
+
+  .active {
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .language-switch:hover {
+    color: var(--color-text);
+  }
+
+</style>

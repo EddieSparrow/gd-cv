@@ -1,15 +1,26 @@
 :root {
   color-scheme: light;
 
-  --color-background: #ffffff;
-  --color-surface: #f5f5f5;
-  --color-text: #171717;
-  --color-text-muted: #595959;
-  --color-accent: #2457d6;
-  --color-border: #d4d4d4;
+  --color-background: #f8f9f7;
+  --color-surface: #ffffff;
+  --color-text: #1f2933;
+  --color-text-muted: #52616b;
+  --color-accent: #2563eb;
+  --color-border: color-mix(in srgb, var(--color-text) 18%, transparent);
 
-  --font-body: system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   --font-mono: ui-monospace, monospace;
+  --font-size-body: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+  --font-size-description: clamp(1rem, 0.9375rem + 0.25vw, 1.0625rem);
+  --font-size-caption: 0.875rem;
+  --font-size-section: clamp(1.75rem, 1.25rem + 2vw, 2.25rem);
+  --font-size-title: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-body: 1.6;
+  --line-height-heading: 1.15;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -20,4 +31,26 @@
   --radius-small: 0.25rem;
   --radius-medium: 0.5rem;
   --content-width: 72rem;
+  --prose-width: 68ch;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #12161b;
+  --color-surface: #1b222a;
+  --color-text: #e9edf1;
+  --color-text-muted: #abb5c0;
+  --color-accent: #83b7ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-background: #12161b;
+    --color-surface: #1b222a;
+    --color-text: #e9edf1;
+    --color-text-muted: #abb5c0;
+    --color-accent: #83b7ff;
+  }
 }

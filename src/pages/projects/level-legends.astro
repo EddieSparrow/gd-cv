@@ -1,0 +1,14 @@
+---
+import ProjectCase from '@/components/ProjectCase.astro';
+import { projects } from '@/data/projects';
+import Content from '@/content/cases/en/level-legends.mdx';
+import DesignWork from '@/components/DesignWork.astro';
+import WorkContent from '@/content/cases/en/level-legends-design-work.mdx';
+
+const project = projects.find((project) => project.slug === 'level-legends')!;
+---
+
+<ProjectCase project={project}>
+  <Content slot="overview" />
+  <DesignWork><WorkContent /></DesignWork>
+</ProjectCase>

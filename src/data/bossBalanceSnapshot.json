@@ -1,0 +1,168 @@
+{
+  "method": {
+    "trialsPerStrategy": 2000,
+    "strategies": [
+      "crit",
+      "blood",
+      "venom"
+    ],
+    "seed": 743219,
+    "seconds": 30,
+    "run": {
+      "waves": 50,
+      "bosses": [
+        20,
+        36,
+        50
+      ],
+      "director": "medium",
+      "normalEvery": 1,
+      "crowdStart": 1
+    },
+    "base": {
+      "attack": 20,
+      "health": 100,
+      "fireSpeed": 150,
+      "criticalRate": 0.2,
+      "critDamageMultiplier": 2,
+      "critDamageBonus": 0,
+      "moveSpeed": 3.5,
+      "pierceChance": 0,
+      "stagger": 0,
+      "stunDurationBonus": 0,
+      "shield": 0,
+      "hpRegenAmount": 0,
+      "hpRegenIntervalSec": 0,
+      "effects": []
+    },
+    "perks": false,
+    "metric": "immortal-boss dummy DPS",
+    "weights": "equal across three strategy cohorts",
+    "incoming": false,
+    "acquisition": "shared 50-wave run, snapshot before each boss and before its rewards"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "wave": 20,
+      "samples": 6000,
+      "picks": 22,
+      "dps": {
+        "low": 408.4,
+        "median": 653.1,
+        "high": 984.7666666666667
+      }
+    },
+    {
+      "rank": 2,
+      "wave": 36,
+      "samples": 6000,
+      "picks": 42,
+      "dps": {
+        "low": 1454,
+        "median": 2196.8333333333335,
+        "high": 3093.133333333333
+      }
+    },
+    {
+      "rank": 3,
+      "wave": 50,
+      "samples": 6000,
+      "picks": 59,
+      "dps": {
+        "low": 3047.5,
+        "median": 4429.6,
+        "high": 6348.466666666666
+      }
+    }
+  ],
+  "byStrategy": [
+    {
+      "id": "crit",
+      "checkpoints": [
+        {
+          "wave": 20,
+          "dps": {
+            "low": 358.4,
+            "median": 558.1333333333333,
+            "high": 850.7
+          }
+        },
+        {
+          "wave": 36,
+          "dps": {
+            "low": 1300.6,
+            "median": 2038.4,
+            "high": 3333.633333333333
+          }
+        },
+        {
+          "wave": 50,
+          "dps": {
+            "low": 2777.1666666666665,
+            "median": 4596.733333333334,
+            "high": 7478.766666666666
+          }
+        }
+      ]
+    },
+    {
+      "id": "blood",
+      "checkpoints": [
+        {
+          "wave": 20,
+          "dps": {
+            "low": 409.2,
+            "median": 644.8666666666667,
+            "high": 955.3
+          }
+        },
+        {
+          "wave": 36,
+          "dps": {
+            "low": 1547.9333333333334,
+            "median": 2277.733333333333,
+            "high": 2983.633333333333
+          }
+        },
+        {
+          "wave": 50,
+          "dps": {
+            "low": 3346.633333333333,
+            "median": 4499.4,
+            "high": 5687.466666666666
+          }
+        }
+      ]
+    },
+    {
+      "id": "venom",
+      "checkpoints": [
+        {
+          "wave": 20,
+          "dps": {
+            "low": 504.8666666666667,
+            "median": 774.4666666666667,
+            "high": 1072.3333333333333
+          }
+        },
+        {
+          "wave": 36,
+          "dps": {
+            "low": 1570.9333333333334,
+            "median": 2229.7,
+            "high": 3061.9
+          }
+        },
+        {
+          "wave": 50,
+          "dps": {
+            "low": 3060.8,
+            "median": 4230.3,
+            "high": 6004.8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 ---
 import '@/styles/global.css';
+import '@fontsource-variable/inter';
+import SiteHeader from '@/components/SiteHeader.astro';
 
 interface Props {
   title?: string;
@@ -15,10 +17,23 @@ const locale = Astro.currentLocale ?? 'en';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Resolve the theme before the first paint to avoid a light-theme flash.
+      (() => {
+        let saved;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      })();
+    </script>
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
   </head>
   <body>
+    <SiteHeader />
     <slot />
   </body>
 </html>

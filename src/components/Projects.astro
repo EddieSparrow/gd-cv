@@ -1,0 +1,30 @@
+---
+import ProjectCard from '@/components/ProjectCard.astro';
+import { projects } from '@/data/projects';
+
+const locale = Astro.currentLocale === 'ru' ? 'ru' : 'en';
+---
+
+<section class="projects" id="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title">{locale === 'ru' ? 'Проекты' : 'Projects'}</h2>
+  <div class="project-list">
+    {projects.map((project, index) => <ProjectCard project={project} locale={locale} reverse={index % 2 === 1} />)}
+  </div>
+</section>
+
+<style>
+  .projects {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+    scroll-margin-top: var(--space-8);
+  }
+
+  h2 {
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.025em;
+  }
+
+  .project-list {
+    display: grid;
+    gap: clamp(4rem, 8vw, 7rem);
+  }
+</style>

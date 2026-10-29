@@ -1,0 +1,149 @@
+---
+const ru = Astro.currentLocale === 'ru';
+const patterns = ru ? [
+  {
+    id: 'overlap', title: 'Подкрепление до зачистки',
+    rule: 'Следующая группа вступает в бой, пока предыдущая ещё активна. Новые угрозы появляются до полной зачистки арены.',
+    purpose: 'Поддержать непрерывность обычной встречи и убрать ожидание добивания последней одиночной цели.',
+    keys: ['Первая группа', 'Подкрепление'],
+    alt: 'Игрок и четыре противника первой группы. Ещё три противника входят с краёв арены до завершения боя.',
+  },
+  {
+    id: 'horde', title: 'Орда тремя натисками',
+    rule: 'Одна волна разбита на три группы. Они подаются последовательно, с учётом оставшихся врагов и общего лимита на арене.',
+    purpose: 'Дать передышку и возможность восстановить здоровье.',
+    keys: ['Первый натиск', 'Второй натиск', 'Третий натиск'],
+    alt: 'Три пронумерованные группы лёгких противников показывают последовательные натиски одной волны.',
+  },
+  {
+    id: 'elite', title: 'Элита с прикрытием',
+    rule: 'Элитный противник появляется вместе с сопровождением в начале встречи. Обычные враги входят в тот же боевой эпизод.',
+    purpose: 'Создать локальный пик: игроку приходится учитывать приоритетную цель и угрозы от её сопровождения.',
+    keys: ['Элита', 'Сопровождение'],
+    alt: 'Крупный элитный противник в окружении четырёх обычных врагов перед игроком.',
+  },
+] : [
+  {
+    id: 'overlap', title: 'Reinforcements before cleanup',
+    rule: 'The next group enters while the first is still active. New threats appear before the arena has been cleared.',
+    purpose: 'Keep ordinary encounters moving and remove the wait to finish off an isolated last target.',
+    keys: ['First group', 'Reinforcements'],
+    alt: 'The player and four enemies from the first group. Three reinforcements enter from the arena edges before combat ends.',
+  },
+  {
+    id: 'horde', title: 'A horde in three surges',
+    rule: 'One wave is split into three groups. They enter in sequence, accounting for remaining enemies and the overall active-enemy cap.',
+    purpose: 'Offer breathing room and a chance to recover health.',
+    keys: ['First surge', 'Second surge', 'Third surge'],
+    alt: 'Three numbered groups of light enemies illustrate successive surges within one wave.',
+  },
+  {
+    id: 'elite', title: 'An elite with cover',
+    rule: 'The elite arrives with support at the start of the encounter. Ordinary enemies enter the same combat episode.',
+    purpose: 'Create a local peak that asks the player to weigh a priority target against threats from its support.',
+    keys: ['Elite', 'Support'],
+    alt: 'A large elite enemy with four supporting enemies faces the player.',
+  },
+];
+const overlapFirst = [[280,245],[330,175],[400,225],[390,285]];
+const overlapSecond = [[165,145],[545,155],[550,305]];
+const hordeGroups = [
+  [[235,180],[275,160],[310,190],[240,225],[285,215],[320,230]],
+  [[485,115],[525,125],[560,150],[500,165],[540,185]],
+  [[100,265],[135,250],[170,270],[115,305],[155,310]],
+];
+const eliteSupport = [[245,140],[300,105],[435,125],[475,180]];
+---
+<div class="delivery-patterns">
+  <p class="patterns-label">{ru ? 'Примеры паттернов подачи' : 'Example delivery patterns'}</p>
+  <p class="patterns-intro">{ru ? 'Ниже — три примера из более широкого набора паттернов генератора.' : 'These are three examples from the generator’s broader set of delivery patterns.'}</p>
+  <div class="pattern-list">
+    {patterns.map((pattern,index) => (
+      <figure class="pattern-card">
+        <div class="pattern-image">
+          <div class="legend" aria-label={ru ? 'Обозначения' : 'Legend'}>
+            <span><i class="player-key" aria-hidden="true"></i>{ru ? 'Игрок' : 'Player'}</span>
+            {pattern.keys.map((key,i) => <span><i class={`group-key key-${i+1}`} aria-hidden="true">{pattern.id==='elite'&&i===0?'E':pattern.id==='elite'?'·':i+1}</i>{key}</span>)}
+          </div>
+          <svg class="arena" viewBox="0 0 720 400" role="img" aria-label={pattern.alt}>
+            <rect class="arena-floor" x="36" y="40" width="648" height="320" rx="20"/>
+            <g class="grid" fill="none">
+              {[100,180,260,340,420,500,580,660].map(x=><path d={`M${x} 40v320`}/>)}
+              {[120,200,280].map(y=><path d={`M36 ${y}h648`}/>)}
+            </g>
+            <rect class="arena-boundary" x="36" y="40" width="648" height="320" rx="20"/>
+            {pattern.id==='overlap' && <>
+              <g class="trail first-trail" fill="none"><path d="M190 140 Q210 200 280 245"/><path d="M510 150 Q450 190 400 225"/></g>
+              <g class="trail second-trail" fill="none"><path d="M85 70 Q110 105 165 145"/><path d="M620 70 Q570 90 545 155"/><path d="M640 320 Q600 320 550 305"/><circle cx="85" cy="70" r="25"/><circle cx="620" cy="70" r="25"/><circle cx="640" cy="320" r="25"/></g>
+              {overlapFirst.map(([x,y])=><g class="unit group-1" transform={`translate(${x} ${y})`}><circle r="15"/><text text-anchor="middle" dy="5">1</text></g>)}
+              {overlapSecond.map(([x,y])=><g class="unit group-2" transform={`translate(${x} ${y})`}><circle class="halo" r="23"/><circle r="15"/><text text-anchor="middle" dy="5">2</text></g>)}
+            </>}
+            {pattern.id==='horde' && <>
+              <g class="trail second-trail" fill="none"><path d="M500 185 Q475 225 420 245"/></g>
+              <g class="trail third-trail" fill="none"><path d="M170 290 Q220 300 270 285"/></g>
+              {hordeGroups.map((group,i)=>group.map(([x,y])=><g class={`unit group-${i+1}`} transform={`translate(${x} ${y})`}><circle r="13"/><text text-anchor="middle" dy="5">{i+1}</text></g>))}
+            </>}
+            {pattern.id==='elite' && <>
+              <g class="elite-cover" fill="none"><path d="M245 140 Q345 60 475 180"/><path d="M300 105 345 170 435 125"/></g>
+              {eliteSupport.map(([x,y])=><g class="unit group-2" transform={`translate(${x} ${y})`}><circle r="15"/><circle class="support-dot" r="3"/></g>)}
+              <g class="unit group-1" transform="translate(345 170)"><circle class="elite-ring" r="31"/><circle r="24"/><text text-anchor="middle" dy="5">E</text></g>
+            </>}
+            <g class="player" transform="translate(345 270)"><circle r="36" class="player-range"/><circle r="20" class="player-disc"/><path d="m0-11 9 17-9-4-9 4Z" class="player-arrow"/></g>
+          </svg>
+        </div>
+        <figcaption class="pattern-copy">
+          <p class="pattern-number">0{index+1}</p>
+          <p class="pattern-title">{pattern.title}</p>
+          <p>{pattern.rule}</p>
+          <div class="design-purpose"><p class="purpose-label">{ru ? 'Задача паттерна' : 'Design intent'}</p><p>{pattern.purpose}</p></div>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <p class="schematic-note">{ru ? 'Схемы существующих паттернов генератора. Позиции и количество врагов условны; показаны принципы подачи.' : 'Diagrams of existing generator patterns. Positions and enemy counts are illustrative; the diagrams show delivery principles.'}</p>
+</div>
+
+<style>
+  .delivery-patterns { margin-top: var(--space-6); }
+  .patterns-label,.pattern-number,.purpose-label { margin: 0 0 var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-caption); letter-spacing: .045em; text-transform: uppercase; }
+  .patterns-intro { max-width: var(--prose-width); margin: 0 0 var(--space-4); color: var(--color-text-muted); font-size: var(--font-size-caption); }
+  .pattern-list { display: grid; gap: var(--space-4); }
+  .pattern-card { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-medium); overflow: hidden; background: var(--color-surface); }
+  .pattern-image { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: var(--space-4); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); color: var(--color-text-muted); font-size: .75rem; }
+  .legend > span { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .legend i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font: 600 10px var(--font-body); color: #fff; }
+  .player-key { background: var(--color-accent); }
+  .key-1 { background: #ad4c13; }
+  .key-2 { background: #6741b9; }
+  .key-3 { background: #16746c; }
+  .arena { display: block; width: 100%; height: auto; margin-top: var(--space-3); }
+  .arena-floor { fill: var(--color-background); }
+  .arena-boundary { fill: none; stroke: var(--color-border); stroke-width: 2; }
+  .grid { stroke: var(--color-border); opacity: .35; }
+  .trail { stroke-width: 2; stroke-dasharray: 5 8; opacity: .65; }
+  .first-trail { stroke: #ad4c13; opacity: .4; }
+  .second-trail { stroke: #9675dc; }
+  .third-trail { stroke: #4bb4aa; }
+  .player-range { fill: none; stroke: var(--color-accent); opacity: .25; stroke-dasharray: 4 6; }
+  .player-disc { fill: var(--color-accent); }
+  .player-arrow { fill: var(--color-surface); }
+  .unit circle { stroke: #fff; stroke-width: 1.5; }
+  .group-1 circle { fill: #ad4c13; }
+  .group-2 circle { fill: #6741b9; }
+  .group-3 circle { fill: #16746c; }
+  .unit text { fill: #fff; font: 600 14px var(--font-body); }
+  .group-2 .halo { fill: none; stroke: #9675dc; stroke-dasharray: 4 5; opacity: .6; }
+  .unit .support-dot { fill: #fff; stroke: none; }
+  .unit .elite-ring { fill: none; stroke: #e2965b; opacity: .7; }
+  .elite-cover { stroke: #9675dc; stroke-width: 2; stroke-dasharray: 5 8; opacity: .45; }
+  .pattern-copy { padding: var(--space-6); margin: 0; border-left: 1px solid var(--color-border); align-self: stretch; }
+  .pattern-number { color: var(--color-accent); font-family: var(--font-mono); }
+  .pattern-title { color: var(--color-text); font-weight: var(--font-weight-semibold); font-size: 1.0625rem; line-height: 1.45; }
+  .pattern-copy p { margin: 0 0 var(--space-3); }
+  .pattern-copy p:last-child { margin-bottom: 0; }
+  .design-purpose { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+  .design-purpose .purpose-label { margin-bottom: var(--space-2); font-size: .75rem; }
+  .schematic-note { max-width: var(--prose-width); margin: var(--space-3) 0 0; color: var(--color-text-muted); font-size: var(--font-size-caption); }
+  @media(max-width:700px) { .pattern-card { grid-template-columns: 1fr; } .pattern-copy { border-left: 0; border-top: 1px solid var(--color-border); padding: var(--space-4); } }
+</style>

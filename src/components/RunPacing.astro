@@ -1,0 +1,128 @@
+---
+import { getPacingWaves, pacingSvg } from './runPacingModel';
+interface Props { eyebrow: string; title: string }
+const { eyebrow, title } = Astro.props;
+const locale = Astro.currentLocale === 'ru' ? 'ru' : 'en';
+const ru=locale==='ru';
+const waves=getPacingWaves(25,locale);
+const c=ru?{
+  goal:'Целью было сохранить в бесконечном режиме темп обычных островов: чередование интенсивных столкновений, коротких разрядок и новых пиков давления.',
+  process:'На обычных островах я настраивал этот ритм итеративно через собственные прохождения: выявлял участки, где бой начинал затягиваться, корректировал конфигурацию волн и повторно проверял ощущение темпа. Откалиброванную последовательность пятого острова использовал как основу для генератора: система сохраняет чередование характеров встреч, варьируя конкретный состав и способ появления противников.',
+  protection:'Передышки закрепил отдельными правилами: сниженный бюджет, меньшая плотность врагов и ограниченный состав. Защитил их от смещения профиля уровня и вмешательства адаптивного директора, чтобы другие системы сохраняли запланированные участки облегчения.',
+  chart:'Задуманный ритм забега',length:'Длина арены',wave:'Волна',unit:'волн',fight:'Обычная встреча',rest:'Передышка',boss:'Босс',
+  caption:'Условная кривая ожидаемого напряжения. Расположение передышек и боссов опирается на правила игры; высота линии — дизайнерская интерпретация, а не измеренные эмоции игроков. Общий подъём отражает рост бюджета и характеристик врагов.',
+  example:'Для 50 волн показан один вариант последовательности: во второй половине порядок встреч и передышек варьируется.',
+  recoveryTitle:'Передышка через бой',
+  recovery:'Лёгкие противники позволяют снизить давление, сохранив активное участие игрока. Встречи вроде «Орды тремя натисками» также создают возможность восстановить здоровье регенерацией или вампиризмом перед следующим сложным участком.',
+  nojs:'Показан ритм арены на 25 волн. Включите JavaScript для переключения длины арены и просмотра отдельных волн.',
+}: {
+  goal:'The goal was to preserve the pace of ordinary islands in the endless mode: alternating intense encounters, brief releases and renewed peaks of pressure.',
+  process:'I tuned this rhythm on ordinary islands through repeated personal playthroughs: identifying sections where combat began to drag, adjusting wave configurations and playing again to reassess the pace. I used Island 5’s calibrated sequence as the generator’s foundation: the system preserves the alternation of encounter types while varying enemy compositions and arrival patterns.',
+  protection:'I gave breathers dedicated rules: lower budgets, fewer simultaneous enemies and a restricted roster. I protected them from level-profile biases and adaptive-director intervention so other systems would preserve the intended relief.',
+  chart:'Intended run pacing',length:'Arena length',wave:'Wave',unit:'waves',fight:'Ordinary encounter',rest:'Breather',boss:'Boss',
+  caption:'A schematic curve of expected tension. Breather and boss positions follow game rules; the line’s height is a design interpretation, not measured player emotion. The overall rise reflects growing budgets and enemy stats.',
+  example:'The 50-wave view shows one generated sequence: encounter and breather order varies in the second half.',
+  recoveryTitle:'Recovery through combat',
+  recovery:'Light enemies reduce pressure while keeping the player actively engaged. Encounters such as “Three horde surges” also offer a chance to recover health through regeneration or lifesteal before the next demanding section.',
+  nojs:'The chart shows a 25-wave arena. Enable JavaScript to switch arena length and inspect individual waves.',
+};
+---
+<section class="run-pacing" aria-labelledby={`pacing-title-${locale}`}>
+  <div class="pacing-copy">
+    <p class="decision-eyebrow">{eyebrow}</p>
+    <h5 id={`pacing-title-${locale}`}>{title}</h5>
+    <p>{c.goal}</p><p>{c.process}</p><p>{c.protection}</p>
+  </div>
+  <figure>
+    <run-pacing-chart data-locale={locale}>
+      <div class="chart-heading"><h6>{c.chart}</h6><div class="length-toggle" role="group" aria-label={c.length}>{[25,50].map(length=><button type="button" data-length={length} aria-pressed={length===25}>{length} {c.unit}</button>)}</div></div>
+      <div data-plot class="pacing-plot" set:html={pacingSvg(waves,900,locale)}></div>
+      <div class="pacing-legend"><span><i class="fight-mark" aria-hidden="true"></i>{c.fight}</span><span><i class="rest-mark" aria-hidden="true"></i>{c.rest}</span><span><i class="boss-mark" aria-hidden="true"></i>{c.boss}</span></div>
+      <div class="wave-label"><label for={`pacing-wave-${locale}`}>{c.wave}</label><output data-wave-output for={`pacing-wave-${locale}`}>7 / 25</output></div>
+      <input id={`pacing-wave-${locale}`} data-wave type="range" min="1" max="25" value="7" step="1" />
+      <div class="wave-detail" aria-live="polite" aria-atomic="true"><p data-wave-title>{waves[6].title}</p><p data-wave-detail>{waves[6].detail}</p></div>
+      <p class="long-example" data-long-example hidden>{c.example}</p>
+      <noscript><p>{c.nojs}</p></noscript>
+    </run-pacing-chart>
+    <figcaption>{c.caption}</figcaption>
+  </figure>
+  <div class="pacing-copy recovery"><h6>{c.recoveryTitle}</h6><p>{c.recovery}</p></div>
+</section>
+
+<script>
+  import { getPacingWaves, pacingSvg, type RunLength, type PacingLocale } from './runPacingModel';
+  class RunPacingChart extends HTMLElement {
+    private cleanup?:()=>void;
+    connectedCallback(){
+      this.cleanup?.();
+      const locale:PacingLocale=this.dataset.locale==='ru'?'ru':'en';
+      const plot=this.querySelector<HTMLElement>('[data-plot]')!;
+      const slider=this.querySelector<HTMLInputElement>('[data-wave]')!;
+      const buttons=this.querySelectorAll<HTMLButtonElement>('[data-length]');
+      const controller=new AbortController();
+      let length:RunLength=25, selected=7, lastWidth=0;
+      const draw=()=>{
+        const width=Math.round(plot.getBoundingClientRect().width);
+        if(width<1)return;
+        lastWidth=width;
+        const waves=getPacingWaves(length,locale);
+        plot.innerHTML=pacingSvg(waves,Math.max(280,width),locale,selected);
+        this.querySelector('[data-wave-output]')!.textContent=`${selected} / ${length}`;
+        this.querySelector('[data-wave-title]')!.textContent=waves[selected-1].title;
+        this.querySelector('[data-wave-detail]')!.textContent=waves[selected-1].detail;
+        this.querySelector<HTMLElement>('[data-long-example]')!.hidden=length!==50;
+      };
+      buttons.forEach(button=>button.addEventListener('click',()=>{
+        length=Number(button.dataset.length)===50?50:25;
+        selected=Math.min(selected,length);
+        slider.max=String(length);slider.value=String(selected);
+        buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.length)===length)));
+        draw();
+      },{signal:controller.signal}));
+      slider.addEventListener('input',()=>{selected=Number(slider.value);draw();},{signal:controller.signal});
+      const resize=new ResizeObserver(()=>{if(Math.round(plot.getBoundingClientRect().width)!==lastWidth)draw();});
+      resize.observe(plot);draw();
+      this.cleanup=()=>{controller.abort();resize.disconnect();};
+    }
+    disconnectedCallback(){this.cleanup?.();}
+  }
+  if(!customElements.get('run-pacing-chart'))customElements.define('run-pacing-chart',RunPacingChart);
+</script>
+
+<style>
+  .run-pacing { --pacing-rest: light-dark(#28765a,#78c9a2); --pacing-boss: light-dark(#945b17,#e7b96a); }
+  .pacing-copy { max-width:var(--prose-width); }
+  .decision-eyebrow { margin:0 0 var(--space-2);color:var(--color-text-muted);font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);letter-spacing:.045em;text-transform:uppercase; }
+  h5 { margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);font-weight:var(--font-weight-semibold);line-height:var(--line-height-body); }
+  .pacing-copy > p:not(.decision-eyebrow) { margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description); }
+  h6 { margin:0;font-size:var(--font-size-description);font-weight:var(--font-weight-semibold); }
+  figure { margin:var(--space-6) 0; }
+  run-pacing-chart { display:block;padding:var(--space-6);border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface); }
+  .chart-heading { display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap; }
+  .length-toggle { display:flex;gap:var(--space-1); }
+  button { padding:.5rem .8rem;border:1px solid var(--color-border);border-radius:var(--radius-small);background:transparent;color:var(--color-text-muted);font:inherit;font-size:var(--font-size-caption);cursor:pointer; }
+  button[aria-pressed="true"] { background:color-mix(in srgb,var(--color-accent) 14%,transparent);border-color:var(--color-accent);color:var(--color-text); }
+  button:focus-visible,input:focus-visible { outline:2px solid var(--color-accent);outline-offset:4px; }
+  .pacing-plot { min-width:0;margin-top:var(--space-6); }
+  .pacing-plot :global(svg) { display:block;width:100%;height:auto; }
+  .pacing-plot :global(text) { fill:var(--color-text-muted);font:12px var(--font-body); }
+  .pacing-plot :global(.grid-line) { stroke:var(--color-border);stroke-width:1; }
+  .pacing-plot :global(.pressure-line) { fill:none;stroke:var(--color-accent);stroke-width:2;stroke-linejoin:round; }
+  .pacing-plot :global(.boss-guide) { stroke:var(--pacing-boss);stroke-opacity:.35; }
+  .pacing-plot :global(.selected-guide) { stroke:var(--color-text);stroke-opacity:.25; }
+  .pacing-legend { display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6);color:var(--color-text-muted);font-size:var(--font-size-caption);margin-top:var(--space-3); }
+  .pacing-legend span { display:inline-flex;align-items:center;gap:var(--space-2); }
+  .pacing-legend i { display:block;width:9px;height:9px;background:var(--color-accent);border-radius:50%; }
+  .pacing-legend .rest-mark { background:var(--pacing-rest);border-radius:0;clip-path:polygon(0 0,100% 0,50% 100%); }
+  .pacing-legend .boss-mark { background:var(--pacing-boss);border-radius:0;transform:rotate(45deg); }
+  .wave-label { display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-6);font-size:var(--font-size-caption); }
+  output { color:var(--color-accent);font-variant-numeric:tabular-nums; }
+  input[type="range"] { display:block;width:100%;margin:var(--space-3) 0;accent-color:var(--color-accent); }
+  .wave-detail { min-height:5.5rem; }
+  .wave-detail p { margin:var(--space-2) 0 0;font-size:var(--font-size-caption); }
+  [data-wave-title] { font-weight:var(--font-weight-semibold); }
+  [data-wave-detail],.long-example,figcaption { color:var(--color-text-muted); }
+  .long-example { margin:var(--space-4) 0 0;font-size:var(--font-size-caption); }
+  figcaption { margin-top:var(--space-3);max-width:var(--prose-width);font-size:var(--font-size-caption); }
+  @media(max-width:600px){run-pacing-chart{padding:var(--space-4)}.chart-heading{align-items:flex-start;flex-direction:column}.length-toggle button{min-height:44px}.wave-detail{min-height:7rem}}
+</style>

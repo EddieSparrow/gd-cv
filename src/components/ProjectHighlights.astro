@@ -1,0 +1,26 @@
+---
+const ru=Astro.currentLocale==='ru';
+const items=ru?[
+ {target:'infinite-island',title:'Режим от концепции до реализации',text:'Полностью создал бесконечный остров: генерация встреч, темп, прогрессия и баланс.'},
+ {target:'first-time-experience',title:'Работа с поведением новичков',text:'Выстроил встречи и кривую сложности первого острова. После замены первого босса уходов на этом этапе стало меньше.'},
+ {target:'balance-lab',title:'Собственная лаборатория баланса',text:'Проверяю силу и доступность билдов на общих с игрой данных и формулах.'},
+]:[
+ {target:'infinite-island',title:'A mode from concept to implementation',text:'Created Infinite Island end to end: encounter generation, pacing, progression and balance.'},
+ {target:'first-time-experience',title:'Responding to new-player behavior',text:'Designed the first island’s encounters and difficulty curve. Fewer players left at the first-boss stage after its replacement.'},
+ {target:'balance-lab',title:'A custom balance lab',text:'Evaluate build power and availability using data and formulas shared with the game.'},
+];
+---
+<nav class="case-wide project-highlights" aria-label={ru?'Ключевые кейсы':'Selected case studies'}>
+ {items.map(item=><a href={`#${item.target}`}><strong>{item.title}<span aria-hidden="true"> ↗</span></strong><p>{item.text}</p></a>)}
+</nav>
+<script>
+ document.querySelectorAll<HTMLAnchorElement>('.project-highlights a, a[data-case-link]').forEach(link=>link.addEventListener('click',()=>{
+  const target=document.getElementById(link.hash.slice(1));
+  if(target instanceof HTMLDetailsElement) target.open=true;
+ }));
+</script>
+<style>
+ .project-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-6)}
+ a{display:block;padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-medium);text-decoration:none;color:var(--color-text);background:var(--color-surface)}a:hover{border-color:var(--color-accent)}strong{font-size:var(--font-size-description);line-height:1.4}span{color:var(--color-accent)}p{margin:var(--space-3) 0 0;font-size:var(--font-size-caption);color:var(--color-text-muted)}
+ @media(max-width:760px){.project-highlights{grid-template-columns:1fr}}
+</style>

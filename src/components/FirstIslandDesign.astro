@@ -1,0 +1,174 @@
+---
+const ru=Astro.currentLocale==='ru';
+const c=ru?{
+  "title": "Как я выстроил первый остров с гарантированной победой и ощущением опасности",
+  "requirement": "Первое прохождение должно было завершаться победой — это было заданное продуктовое требование. Я выстраивал последовательность встреч и сложность внутри этого ограничения.",
+  "cases": [
+    {
+      "title": "Освоение без ставки на удачу",
+      "rows": [
+        {
+          "label": "Освоение через бой",
+          "text": "Новые угрозы вводятся постепенно: сначала отдельно, затем в сочетаниях. Облегчённые версии противников дают время освоить движение, остановки для стрельбы и реакцию на атаки до более плотных столкновений.",
+          "emphasis": false
+        },
+        {
+          "label": "Первый опыт без ставки на удачу",
+          "text": "Случайная выдача способностей создавала слишком разный первый опыт. Мы выделили пул интересных способностей и повысили приоритет их появления у новичков, чтобы знакомство с игрой меньше зависело от удачного набора предложений.",
+          "emphasis": false
+        }
+      ]
+    },
+    {
+      "title": "Ощущение опасности при гарантированной победе",
+      "rows": [
+        {
+          "label": "Проблема",
+          "text": "Гарантированная победа ослабляла ощущение риска. Кроме того, на этапе первого босса наблюдались уходы новичков.",
+          "emphasis": false
+        },
+        {
+          "label": "Решение",
+          "text": "Первого босса заменили на более опасного. В первом прохождении предусмотрен постановочный момент: босс доводит героя до грани гибели, после чего игрок получает особую способность и продолжает бой. Цель перелома — вернуть ощущение угрозы и изменить темп через получение новой силы.",
+          "emphasis": true
+        },
+        {
+          "label": "Сценарий или свобода?",
+          "text": "Удачный билд позволял убить босса до запланированного перелома. Для первого прохождения мы защитили этот момент щитом босса. В повторных забегах ограничение снималось: игрок мог убить босса до завершения мощной атаки, которая при этом уже не была такой смертельной.",
+          "emphasis": false
+        },
+        {
+          "label": "Наблюдение",
+          "text": "После замены босса уходов на этом этапе стало меньше.",
+          "emphasis": true
+        }
+      ]
+    },
+    {
+      "title": "Финал, который побуждает продолжить",
+      "rows": [
+        {
+          "label": "Причина продолжить",
+          "text": "Прежний финал не оставлял достаточно сильного впечатления. Я добавил голема, который замораживает арену, а во второй фазе разбивает ледяной пол прыжками. Игрок и босс проваливаются на подземную арену, где бой продолжается в новых условиях. Босс оставался доступным по сложности, но сам бой стал динамичнее, а арена — разнообразнее.",
+          "emphasis": false
+        },
+        {
+          "label": "Результат нового финала",
+          "text": "После добавления голема доля игроков, переходивших на следующий остров, немного выросла.",
+          "emphasis": true
+        }
+      ]
+    }
+  ],
+  phases:['Освоить отдельные угрозы','Соединить знакомые правила','Пережить перелом и получить силу','Завершить ярким финалом']
+}:{
+  "title": "Designing a first island with a guaranteed win and a sense of danger",
+  "requirement": "The first run had to end in victory: this was a product requirement. I designed the encounter sequence and difficulty within that constraint.",
+  "cases": [
+    {
+      "title": "Learning without relying on luck",
+      "rows": [
+        {
+          "label": "Learning through combat",
+          "text": "New threats appear gradually, first in isolation and then in combinations. Beginner enemy variants give players time to learn movement, stopping to shoot and reacting to attacks before denser encounters.",
+          "emphasis": false
+        },
+        {
+          "label": "Less reliance on lucky offers",
+          "text": "Random ability offers created too much variation in the first experience. We selected a pool of engaging abilities and prioritized offering them to new players, making their introduction less dependent on a lucky set of offers.",
+          "emphasis": false
+        }
+      ]
+    },
+    {
+      "title": "A sense of danger within a guaranteed win",
+      "rows": [
+        {
+          "label": "Problem",
+          "text": "The guaranteed win weakened the sense of risk. New players were also leaving at the first-boss stage.",
+          "emphasis": false
+        },
+        {
+          "label": "Solution",
+          "text": "The first boss was replaced with a more dangerous encounter. The first run includes a scripted near-death moment: the boss brings the hero to the brink of defeat, after which the player receives a special ability and continues the fight. The staged turning point was intended to restore threat and change the pace through a new power.",
+          "emphasis": true
+        },
+        {
+          "label": "Scripted moment or player freedom?",
+          "text": "A lucky build could kill the boss before the intended turning point. We protected that moment with a boss shield on the first run. Repeat runs removed the restriction: players could kill him before the powerful attack finished, and the attack itself was less lethal.",
+          "emphasis": false
+        }
+      ]
+    },
+    {
+      "title": "A finale that encourages players to continue",
+      "rows": [
+        {
+          "label": "A reason to continue",
+          "text": "The previous finale did not leave a strong enough impression. I added a golem that freezes the arena, then breaks the ice floor with jumps in its second phase. The player and boss fall into an underground arena, where combat continues under new conditions. The boss remained approachable, while the fight became more dynamic and the arena more varied.",
+          "emphasis": false
+        },
+        {
+          "label": "Finale outcome",
+          "text": "After adding the golem, the share of players moving to the next island increased slightly.",
+          "emphasis": true
+        }
+      ]
+    }
+  ],
+  phases:['Learn individual threats','Combine familiar rules','Face a reversal and gain power','Finish with a memorable finale']
+};
+---
+<section class="case-wide first-island">
+ <h4>{c.title}</h4>
+ <p class="requirement">{c.requirement}</p>
+ <ol class="learning-path" aria-label={ru?'Последовательность первого острова':'First-island sequence'}>{c.phases.map((phase,i)=><li><span>{`0${i+1}`}</span>{phase}</li>)}</ol>
+ {c.cases.map(item=><section class="ftue-case">
+  <h5>{item.title}</h5>
+  <dl>{item.rows.map(row=><div class:list={['case-row',{'case-emphasis':row.emphasis}]}><dt>{row.label}</dt><dd>{row.text}</dd></div>)}</dl>
+ </section>)}
+ <figure class="golem-video">
+  <video data-golem-video width="576" height="1096" controls muted loop playsinline preload="none" poster="/media/level-legends/golem-arena-transition.jpg" aria-label={ru?'Голем разрушает лёд: игрок и босс падают на подземную арену':'The golem shatters the ice: player and boss fall into an underground arena'}>
+   <source src="/media/level-legends/golem-arena-transition.mp4" type="video/mp4" />
+   <a href="/media/level-legends/golem-arena-transition.mp4">{ru?'Смотреть фрагмент боя':'Watch the combat clip'}</a>
+  </video>
+  <figcaption><strong>{ru?'Смена арены во второй фазе':'An arena change in the second phase'}</strong><p>{ru?'Прыжки голема разрушают ледяной пол. Игрок и босс проваливаются на подземную арену, где бой продолжается.':'The golem’s jumps shatter the ice floor. Player and boss fall into an underground arena, where combat continues.'}</p></figcaption>
+ </figure>
+</section>
+
+<script>
+ document.querySelectorAll<HTMLVideoElement>('[data-golem-video]').forEach(video=>{
+  video.muted=true;
+  video.defaultPlaybackRate=1.5;
+  video.playbackRate=1.5;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    if(entry.isIntersecting) void video.play().catch(()=>{});
+    else video.pause();
+   }
+  },{threshold:.35});
+  observer.observe(video);
+ });
+</script>
+
+<style>
+ .first-island{display:grid;gap:var(--space-6);padding-top:var(--space-4)}
+ h4{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}
+ .requirement{margin:0;max-width:var(--prose-width);font-size:var(--font-size-description);color:var(--color-text-muted)}
+ .ftue-case{border-top:1px solid var(--color-border);padding-top:var(--space-6)}
+ h5{margin:0 0 var(--space-4);font-size:clamp(1.125rem,1rem + .4vw,1.35rem);line-height:1.4}
+ dl{display:grid;gap:var(--space-3);margin:0}
+ .case-row{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:var(--space-4);padding:var(--space-4);border-left:3px solid var(--color-border)}
+ dt{font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);color:var(--color-text-muted);padding-top:.2rem}
+ dd{margin:0;max-width:var(--prose-width);font-size:var(--font-size-description);color:var(--color-text-muted)}
+ .case-emphasis{background:var(--color-surface);border-left-color:var(--color-accent);border-radius:0 var(--radius-medium) var(--radius-medium) 0}.case-emphasis dt{color:var(--color-accent)}.case-emphasis dd{color:var(--color-text)}
+ .golem-video{display:grid;grid-template-columns:minmax(0,18rem) minmax(0,1fr);gap:var(--space-6);align-items:center;margin:0;padding:var(--space-6);border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface)}
+ .golem-video video{display:block;width:100%;height:auto;aspect-ratio:576 / 1096;border-radius:var(--radius-small);background:#080d12}
+ .golem-video figcaption{max-width:25rem;font-size:var(--font-size-description)}.golem-video figcaption p{margin:var(--space-3) 0 0;color:var(--color-text-muted)}
+ @media(max-width:600px){.golem-video{grid-template-columns:minmax(0,1fr);padding:var(--space-4)}.golem-video video{max-width:18rem;margin-inline:auto}}
+ .learning-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:0;border-block:1px solid var(--color-border)}
+ .learning-path li{padding:var(--space-4);font-size:var(--font-size-caption)}.learning-path li+li{border-left:1px solid var(--color-border)}.learning-path span{display:block;color:var(--color-accent);margin-bottom:var(--space-2)}
+ @media(max-width:700px){.learning-path{grid-template-columns:1fr 1fr}.learning-path li:nth-child(3){border-left:0}.learning-path li:nth-child(n+3){border-top:1px solid var(--color-border)}}
+ @media(max-width:600px){.case-row{grid-template-columns:1fr;gap:var(--space-2)}dt{padding-top:0}}
+</style>

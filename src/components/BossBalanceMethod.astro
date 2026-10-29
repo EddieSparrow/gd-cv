@@ -1,0 +1,71 @@
+---
+const ru=Astro.currentLocale==='ru';
+const c=ru?{
+ eyebrow:'BOSS BALANCING · ROTFATHER',
+ title:'Баланс на грани поражения',
+ goal:'Настроить босса так, чтобы подготовка давала игроку реальный шанс победить, но не гарантировала успех. Итог зависит от билда, запаса здоровья и ошибок в бою.',
+ method:'Как я проверял баланс',
+ random:'Билды из случайных предложений',
+ randomText:'Проверка типичных сочетаний и доступности ключевых характеристик.',
+ planned:'Осознанные билды',
+ plannedText:'Проверка влияния подготовки, синергий и защитных возможностей.',
+ process:'Математическая модель + игровые прогоны',
+ decision:'Ключевое решение · окно второй фазы',
+ decisionText:'Тесты показали, что медленного босса можно слишком долго водить по арене. Чтобы ограничить затяжные бои, я добавил вторую фазу с гарантированным отравлением до смерти босса.',
+ decisionRace:'Яд отнимает 2% максимального HP каждые 2 секунды. С этого момента игрок должен добить босса быстрее, чем потеряет здоровье.',
+ note:'Ниже — упрощённый расчёт окна добивания, а не прогноз реальной вероятности победы.',
+}:{
+ eyebrow:'BOSS BALANCING · ROTFATHER',
+ title:'Balancing on the edge of defeat',
+ goal:'Tune the boss so preparation gives players a real chance to win without guaranteeing success. The outcome depends on their build, remaining health and mistakes during combat.',
+ method:'How I checked the balance',
+ random:'Builds from random offers',
+ randomText:'Checking typical combinations and the availability of key stats.',
+ planned:'Deliberate builds',
+ plannedText:'Checking the effect of preparation, synergies and defensive options.',
+ process:'Mathematical model + combat playtests',
+ decision:'Key tuning decision · the phase-two window',
+ decisionText:'Tests showed that players could kite the slow boss for too long. To limit drawn-out fights, I added a second phase with guaranteed poison lasting until the boss dies.',
+ decisionRace:'Poison removes 2% of maximum HP every 2 seconds. From this point, players must finish the boss before their health runs out.',
+ note:'Below is a simplified finishing-window calculation, not a prediction of the actual probability of winning.',
+};
+---
+<section class="balance-method" aria-labelledby="balance-method-title">
+ <p class="eyebrow">{c.eyebrow}</p>
+ <h5 id="balance-method-title">{c.title}</h5>
+ <p class="goal">{c.goal}</p>
+ <div class="method-block">
+  <h6>{c.method}</h6>
+  <div class="checks">
+   <section class="check">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.8h10a2 2 0 0 1 2 2v10.4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z"/><path d="M8 7h.01M16 7h.01M12 10.5h.01M8 14h.01M16 14h.01"/><path d="m17.3 3.8 2.9-2 2.1 3-2.9 2"/></svg>
+    <div><h6>{c.random}</h6><p>{c.randomText}</p></div>
+   </section>
+   <section class="check">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+    <div><h6>{c.planned}</h6><p>{c.plannedText}</p></div>
+   </section>
+  </div>
+  <div class="process"><span aria-hidden="true">↓</span><strong>{c.process}</strong><span aria-hidden="true">↓</span></div>
+ </div>
+ <aside class="decision"><h6>{c.decision}</h6><p>{c.decisionText}</p><p>{c.decisionRace}</p></aside>
+ <p class="note">{c.note}</p>
+</section>
+<style>
+ .balance-method{padding:var(--space-6);border:1px solid var(--color-border);border-radius:1rem}
+ .eyebrow{margin:0;color:var(--color-text-muted);font-size:var(--font-size-caption);letter-spacing:.04em}
+ h5{margin:var(--space-4) 0 0;font-size:clamp(1.5rem,1.25rem + .8vw,2rem);line-height:1.25}
+ .goal{max-width:var(--prose-width);margin:var(--space-3) 0 0;font-size:var(--font-size-description);color:var(--color-text)}
+ .method-block{margin-top:var(--space-6);padding-top:var(--space-6);border-top:1px solid var(--color-border)}
+ h6{margin:0;font-size:var(--font-size-description);font-weight:var(--font-weight-semibold);line-height:1.4}
+ .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6);margin-top:var(--space-4)}
+ .check{display:grid;grid-template-columns:1.75rem minmax(0,1fr);gap:var(--space-3);align-items:start}
+ .check svg{width:1.5rem;height:1.5rem;fill:none;stroke:var(--color-text-muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .check p,.decision p{margin:var(--space-2) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description)}
+ .process{display:flex;align-items:center;justify-content:center;gap:var(--space-3);margin-top:var(--space-6);color:var(--color-text-muted);font-size:var(--font-size-caption);text-align:center}
+ .process span{font-size:1.25rem;line-height:1}.process strong{font-weight:var(--font-weight-medium)}
+ .decision{margin-top:var(--space-4);padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface)}
+ .decision p{max-width:var(--prose-width)}
+ .note{margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-caption)}
+ @media(max-width:600px){.balance-method{padding:var(--space-4)}.checks{grid-template-columns:1fr;gap:var(--space-4)}.process{gap:var(--space-2)}}
+</style>

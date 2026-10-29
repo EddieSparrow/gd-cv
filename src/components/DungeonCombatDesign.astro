@@ -1,0 +1,48 @@
+---
+const ru=Astro.currentLocale==='ru';
+const c=ru?{
+ title:'Как я адаптировал бой и прогрессию для кооперативного рейда',
+ role:'Идея режима была исходной задачей. Мой вклад — проектирование боя внутри данжа, включая торговца, камеру и взаимодействия игроков.',
+ sections:[
+  {title:'Прогрессия без десятков боссов',problem:'На островах билд развивается через множество волн. Для босс-рейда повторять эту структуру количеством боссов было непрактично.',solution:'Я распределил бюджет улучшений между стартовой подготовкой и наградами у торговца. Игрок получает несколько последовательных выборов из трёх способностей, а реролл за ресурс позволяет скорректировать сборку в режиме с более высоким риском.'},
+  {title:'Главная угроза — в поле зрения',problem:'Увеличенная кооперативная арена не помещалась в мобильный кадр. Следование только за игроком оставляло босса за экраном: не было видно его атак и результатов собственной стрельбы.',solution:'После ограниченного следования я настроил кадрирование пары «локальный игрок — босс» со смещением и отдалением. Это позволяет видеть главную угрозу и результаты стрельбы. У напарника независимая камера; при предельном расстоянии приоритет видимости остаётся у локального игрока.'},
+ ],
+ supportTitle:'Поддержка меняет позиционирование',support:'Игроки могут воскрешать друг друга. Лечебная аура поощряет сближение ради восстановления, но создаёт риск обоим попасть под одну атаку.',
+ problem:'Условие',solution:'Решение',
+ schedule:'Расписание предложений',steps:['Старт: 3 выбора','После промежуточного босса: 2','После четвёртого босса: 3'],
+ note:'Каждый выбор — одна способность из трёх. После финального босса забег завершается; эти числа описывают выдачу торговца, а не все награды режима.',
+}:{
+ title:'Adapting combat and progression for a co-op raid',
+ role:'The mode concept was the starting brief. My contribution was combat design inside the dungeon, including the merchant, camera and player interactions.',
+ sections:[
+  {title:'Progression without dozens of bosses',problem:'On islands, builds develop over many waves. Recreating that structure through the number of bosses was impractical for a boss raid.',solution:'I distributed the upgrade budget between initial preparation and merchant rewards. Players receive several consecutive choices of one of three abilities, with resource-based rerolls to adjust their build in a higher-risk mode.'},
+  {title:'Keeping the main threat in view',problem:'The larger co-op arena did not fit the mobile frame. Following only the player left the boss off-screen, hiding its attacks and the results of the player’s own shots.',solution:'After trying limited following, I framed the local player and boss as a pair, using panning and pullback to keep the main threat and shot results visible. The partner has an independent camera; at the distance limit, the local player takes priority.'},
+ ],
+ supportTitle:'Support changes positioning',support:'Players can revive each other. A healing aura encourages moving closer to recover, at the risk of both being hit by a single attack.',
+ problem:'Constraint',solution:'Design response',
+ schedule:'Offer schedule',steps:['Start: 3 choices','After an intermediate boss: 2','After the fourth boss: 3'],
+ note:'Each choice grants one of three abilities. The final boss ends the run; these counts describe merchant offers, not every reward in the mode.',
+};
+---
+<section class="case-wide dungeon-case">
+ <h4>{c.title}</h4><p class="role">{c.role}</p>
+ {c.sections.map((section,i)=><section class="raid-part">
+  <h5>{section.title}</h5>
+  <dl><div><dt>{c.problem}</dt><dd>{section.problem}</dd></div><div class="response"><dt>{c.solution}</dt><dd>{section.solution}</dd></div></dl>
+  {i===0&&<details class="merchant-schedule"><summary>{c.schedule}</summary><ol>{c.steps.map((step,index)=><li><span>{`0${index+1}`}</span>{step}</li>)}</ol><p>{c.note}</p></details>}
+ </section>)}
+ <section class="raid-part support"><h5>{c.supportTitle}</h5><p>{c.support}</p></section>
+</section>
+<style>
+ .dungeon-case{display:grid;gap:var(--space-6);padding-top:var(--space-4)}
+ h4{margin:0;font-size:clamp(1.5rem,1.125rem + 1vw,2rem);line-height:1.4}h5{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}
+ .role{margin:0;max-width:var(--prose-width);font-size:var(--font-size-caption);color:var(--color-text-muted)}
+ .raid-part{border-top:1px solid var(--color-border);padding-top:var(--space-6)}
+ dl{display:grid;gap:var(--space-3);margin:var(--space-4) 0 0}dl>div{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:var(--space-4);padding:var(--space-4);border-left:3px solid var(--color-border)}
+ dt{font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);color:var(--color-text-muted);padding-top:.2rem}dd{margin:0;max-width:var(--prose-width);font-size:var(--font-size-description);color:var(--color-text-muted)}
+ .response{background:var(--color-surface);border-left-color:var(--color-accent);border-radius:0 var(--radius-medium) var(--radius-medium) 0}.response dt{color:var(--color-accent)}.response dd{color:var(--color-text)}
+ .support p{max-width:var(--prose-width);margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description)}
+ .merchant-schedule summary{cursor:pointer;padding:var(--space-3) 0;font-size:var(--font-size-caption);color:var(--color-text-muted)}
+ .merchant-schedule{margin-top:var(--space-6)}ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;margin:var(--space-3) 0 0;border-block:1px solid var(--color-border)}li{padding:var(--space-4);font-size:var(--font-size-caption)}li+li{border-left:1px solid var(--color-border)}li span{display:block;color:var(--color-accent);margin-bottom:var(--space-2)}.merchant-schedule p{margin:var(--space-3) 0 0;max-width:var(--prose-width);font-size:var(--font-size-caption);color:var(--color-text-muted)}
+ @media(max-width:600px){dl>div{grid-template-columns:1fr;gap:var(--space-2)}dt{padding-top:0}ol{grid-template-columns:1fr}li+li{border-left:0;border-top:1px solid var(--color-border)}}
+</style>

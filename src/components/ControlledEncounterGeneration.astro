@@ -1,0 +1,140 @@
+---
+import { Image } from 'astro:assets';
+import swarmPhoto from '@/assets/projects/level-legends-profiles/swarm-close.png';
+import heavyPhoto from '@/assets/projects/level-legends-profiles/heavy-close.png';
+import mixedPhoto from '@/assets/projects/level-legends-profiles/mixed-close.png';
+import EncounterDeliveryDemo from '@/components/EncounterDeliveryDemo.astro';
+import WaveBudgetExplorer from '@/components/WaveBudgetExplorer.astro';
+
+interface Props { eyebrow: string; title: string }
+const { eyebrow, title } = Astro.props;
+const ru = Astro.currentLocale === 'ru';
+const profileImages = [swarmPhoto, heavyPhoto, mixedPhoto];
+const c = ru ? {
+  intro: 'Я спроектировал генератор новых встреч из существующих противников. Бюджет задаёт стоимость волны, а роли врагов и ограничения состава — характер угроз.',
+  profilesTitle: 'Три профиля — три характера забега',
+  profilesText: 'Каждый уровень получает один из трёх профилей. Он влияет на вероятность появления определённых противников и встреч на протяжении забега. Передышки и отдельные постановочные волны сохраняют свою функцию. На следующем уровне выбирается другой профиль.',
+  profiles: [
+    { name: 'Мелочь и призывы', text: 'Смещение состава в сторону лёгких врагов и встреч с призывателями.', media: 'Группа лёгких противников и призыватель на арене' },
+    { name: 'Тяжёлые враги', text: 'Больше тяжёлых целей с ограничениями на их количество и разнообразным сопровождением.', media: 'Два громилы и два бронированных противника, расставленные отдельно' },
+    { name: 'Микс', text: 'Сочетание боевых ролей без дополнительного профильного смещения.', media: 'Лёгкие и тяжёлые противники вместе на тех же позициях' },
+  ],
+  profileCaption: 'Постановочные примеры профилей на моделях игры.',
+  budgetTitle: 'Почему одного бюджета недостаточно',
+  budgetText: 'Стоимость врагов я оценивал вручную по времени убийства, угрозе способностей и вниманию, которого они требуют. За единицу взял обычного Skeleton.',
+  budgetProblem: 'Но одинаковый бюджет не гарантирует одинаково интересный бой. Один-два тяжёлых врага создают давление. Толпа таких же превращает встречу в затяжное добивание.',
+  budgetAlternatives: 'Я не стал повышать их стоимость или снижать HP. Первое не исключало неудачных комбинаций, второе меняло роль самих врагов.',
+  budgetLimits: 'Вместо этого ввёл жёсткие ограничения состава: максимум 2 SkeletonBig и 4 Armored на основную волну.',
+  budgetSolution: 'Освободившийся бюджет распределяется на врагов других боевых ролей. В некоторых встречах начиная с 14-й волны избыток может превратиться в одного SkeletonBigBoss с прикрытием.',
+  budgetValidation: 'Корректность генерации проверял массовыми прогонами планов, а качество встреч и темп — игровыми тестами.',
+  flowLabel: 'Как собирается волна',
+  steps: [
+    { name: 'Бюджет', text: 'Сколько очков доступно волне' },
+    { name: 'Тип встречи', text: 'Какую боевую ситуацию собираем' },
+    { name: 'Боевые роли', text: 'На каких врагов тратим очки' },
+    { name: 'Ограничения', text: 'Проверяем состав и количество' },
+    { name: 'Готовая волна', text: 'Распределяем появление групп' },
+  ],
+  deliveryTitle: 'Паттерны подачи внутри встречи',
+  deliveryText: 'Я задал паттерны, определяющие размер групп и порядок их появления: подкрепления до зачистки, орду несколькими натисками, элиту с прикрытием. Число одновременно активных врагов и суммарная нагрузка остаются ограничены.',
+} : {
+  intro: 'I designed a generator that creates new encounters from existing enemies. A budget sets wave cost, while enemy roles and composition limits shape the threats.',
+  profilesTitle: 'Three profiles give runs a distinct character',
+  profilesText: 'Each level receives one of three profiles. It changes the likelihood of particular enemies and encounters throughout the run. Relief waves and specific authored encounters retain their purpose. The next level receives a different profile.',
+  profiles: [
+    { name: 'Swarm & summons', text: 'Compositions lean towards light enemies and encounters with summoners.', media: 'A group of light enemies and a summoner in the arena' },
+    { name: 'Heavy enemies', text: 'More heavy targets, with limits on their numbers and varied support.', media: 'Two brutes and two armored enemies standing apart' },
+    { name: 'Mixed', text: 'A combination of combat roles without an additional profile bias.', media: 'Light and heavy enemies together in the same positions' },
+  ],
+  profileCaption: 'Staged profile examples using game models.',
+  budgetTitle: 'Why a budget alone is not enough',
+  budgetText: 'I estimated enemy costs manually from time to kill, ability threat and the attention they demand. A regular Skeleton served as the one-point baseline.',
+  budgetProblem: 'Equal budgets do not guarantee equally engaging fights. One or two heavy enemies create pressure; a crowd of them turns the encounter into a prolonged cleanup.',
+  budgetAlternatives: 'I chose not to raise their cost or reduce their HP. Higher costs did not rule out poor combinations, while lower HP would change the enemies’ role.',
+  budgetLimits: 'Instead, I introduced hard composition limits: at most 2 SkeletonBig and 4 Armored per main wave.',
+  budgetSolution: 'The freed budget goes to enemies in other combat roles. In some encounters from wave 14 onward, the excess can fund one SkeletonBigBoss with supporting enemies.',
+  budgetValidation: 'I checked generation rules through batches of generated plans, and encounter quality and pacing through playtests.',
+  flowLabel: 'How a wave is assembled',
+  steps: [
+    { name: 'Budget', text: 'Points available for the wave' },
+    { name: 'Encounter type', text: 'The combat situation to create' },
+    { name: 'Combat roles', text: 'Which enemies receive points' },
+    { name: 'Constraints', text: 'Check composition and counts' },
+    { name: 'Finished wave', text: 'Schedule the arriving groups' },
+  ],
+  deliveryTitle: 'Delivery patterns within an encounter',
+  deliveryText: 'I defined patterns for group size and arrival order: reinforcements before cleanup, a horde in several surges, or an elite with cover. Active enemy count and total combat pressure remain capped.',
+};
+---
+
+<article class="generation" aria-labelledby={`encounter-generation-${ru ? 'ru' : 'en'}`}>
+  <header class="prose">
+    <p class="eyebrow">{eyebrow}</p>
+    <h5 id={`encounter-generation-${ru ? 'ru' : 'en'}`}>{title}</h5>
+    <p>{c.intro}</p>
+  </header>
+
+  <section>
+    <div class="prose"><h6>{c.budgetTitle}</h6><p>{c.budgetText}</p><p>{c.budgetProblem}</p><p>{c.budgetAlternatives}</p><p><strong>{c.budgetLimits}</strong> {c.budgetSolution}</p><p>{c.budgetValidation}</p></div>
+    <figure class="flow-figure">
+      <figcaption class="eyebrow">{c.flowLabel}</figcaption>
+      <ol class="flow">
+        {c.steps.map((step, index) => <li><span class="step-number">{index + 1}</span><strong>{step.name}</strong><span>{step.text}</span></li>)}
+      </ol>
+    </figure>
+    <WaveBudgetExplorer />
+  </section>
+
+  <section>
+    <div class="prose"><h6>{c.profilesTitle}</h6><p>{c.profilesText}</p></div>
+    <figure>
+      <div class="profiles">
+        {c.profiles.map((profile, index) => (
+          <div class="profile">
+            <span class="profile-number" aria-hidden="true">0{index + 1}</span>
+            <p class="profile-name">{profile.name}</p>
+            <p>{profile.text}</p>
+            <div class="profile-photo-frame">
+              <Image src={profileImages[index]} alt={profile.media} widths={[400, 640, 960, 1600]} sizes="(max-width: 800px) 90vw, 30vw" format="webp" loading="lazy" class="profile-photo" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption>{c.profileCaption}</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="prose"><h6>{c.deliveryTitle}</h6><p>{c.deliveryText}</p></div>
+    <EncounterDeliveryDemo />
+  </section>
+</article>
+
+<style>
+  .generation { display: grid; gap: var(--space-8); }
+  .generation section { min-width: 0; }
+  .prose { max-width: var(--prose-width); }
+  .eyebrow { margin: 0 0 var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-caption); font-weight: var(--font-weight-medium); letter-spacing: .045em; text-transform: uppercase; }
+  h5 { margin: 0 0 var(--space-3); font-size: clamp(1.25rem, 1rem + .5vw, 1.5rem); line-height: 1.6; }
+  h6 { margin: 0 0 var(--space-3); font-size: 1.125rem; font-weight: var(--font-weight-semibold); line-height: 1.45; }
+  p { margin: 0 0 var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-description); }
+  p:last-child { margin-bottom: 0; }
+  figure { margin: var(--space-6) 0 0; }
+  figcaption { margin-top: var(--space-3); max-width: var(--prose-width); }
+  .profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .profile { display: flex; flex-direction: column; padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-medium); background: var(--color-surface); }
+  .profile-number { color: var(--color-accent); font-size: var(--font-size-caption); font-family: var(--font-mono); margin-bottom: var(--space-3); }
+  .profile-name { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+  .profile-photo-frame { display: block; margin-top: auto; padding-top: var(--space-3); border-radius: var(--radius-small); }
+  .profile-photo { display: block; width: 100%; height: auto; border-radius: var(--radius-small); }
+  .flow-figure { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-medium); }
+  .flow-figure > figcaption { margin: 0 0 var(--space-4); }
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); list-style: none; margin: 0; padding: 0; }
+  .flow li { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .flow li:not(:last-child)::after { content: '→'; position: absolute; right: calc(-1 * var(--space-4)); top: .1rem; color: var(--color-text-muted); }
+  .step-number { color: var(--color-accent); font-family: var(--font-mono); font-size: var(--font-size-caption); }
+  .flow strong { font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); }
+  .flow li > span:last-child { color: var(--color-text-muted); font-size: var(--font-size-caption); }
+  @media (max-width: 800px) { .profiles { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr; gap: var(--space-4); } .flow li { display: grid; grid-template-columns: 1.5rem 1fr; gap: var(--space-1) var(--space-3); } .flow li > span:last-child { grid-column: 2; } .flow li:not(:last-child)::after { content: none; } }
+  @media (max-width: 500px) { .profile, .flow-figure { padding: var(--space-4); } }
+</style>

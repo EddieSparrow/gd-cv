@@ -1,0 +1,129 @@
+---
+import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import LanguageSwitch from '@/components/ui/LanguageSwitch.astro';
+
+const locale = Astro.currentLocale ?? 'en';
+const home = locale === 'ru' ? '/ru/' : '/';
+const about = `${home}about/`;
+const isAbout = Astro.url.pathname.replace(/\/$/, '') === about.replace(/\/$/, '');
+---
+
+<header class="site-header container">
+  <a class="wordmark" href={home}>{locale === 'ru' ? 'ЭДУАРД ВОРОБЬЕВ' : 'EDUARD VOROBEV'}</a>
+  <nav aria-label={locale === 'ru' ? 'Основная навигация' : 'Main navigation'}>
+    <a class="about-link" href={about} aria-current={isAbout ? 'page' : undefined}>About</a>
+    <div class="contacts">
+      <a class="icon-link" href="mailto:eddiesparrow34@gmail.com" aria-label={locale === 'ru' ? 'Написать на Gmail' : 'Email me on Gmail'}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 6 9 7 9-7" />
+        </svg>
+      </a>
+      <a class="icon-link" href="https://t.me/Eddie_Sparrow" target="_blank" rel="noopener noreferrer" aria-label={locale === 'ru' ? 'Telegram (в новой вкладке)' : 'Telegram (opens in a new tab)'}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m21 3-4 18-6-6-4 3 1-7L21 3ZM8 11l-6-2 19-6M8 11l3 4L21 3" />
+        </svg>
+      </a>
+    </div>
+    <div class="preferences">
+      <LanguageSwitch />
+      <div class="theme-control"><ThemeToggle locale={locale} /></div>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-block: var(--space-6);
+    font-size: 0.9375rem;
+  }
+
+  a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .wordmark {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.055em;
+    line-height: 1.4;
+  }
+
+  .wordmark,
+  .about-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .about-link,
+  .icon-link {
+    color: var(--color-text-muted);
+  }
+
+  a:hover,
+  a[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .contacts,
+  .preferences {
+    display: flex;
+    align-items: center;
+  }
+
+  .preferences {
+    gap: var(--space-6);
+  }
+
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .theme-control {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 42rem) {
+    .site-header {
+      align-items: stretch;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding-block: var(--space-4);
+    }
+
+    .wordmark {
+      align-self: flex-start;
+    }
+
+    nav {
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .preferences {
+      gap: var(--space-3);
+    }
+
+    .theme-control {
+      padding-inline-start: var(--space-2);
+    }
+  }
+</style>

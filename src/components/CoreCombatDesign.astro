@@ -1,0 +1,130 @@
+---
+const ru = Astro.currentLocale === 'ru';
+const c = ru ? {
+  title: 'Как я создавал тактический бой при управлении только движением',
+  framing: [
+    {label:'Исходное условие',text:'Герой автоматически атакует ближайшую цель, способности также срабатывают автоматически. Для стрельбы обычно нужно остановиться. Я проектировал противников и боевые взаимодействия вокруг этих заданных правил.'},
+    {label:'Дизайнерская задача',text:'Сохранить простоту управления, но дать игроку влияние на исход боя через позиционирование и реакцию, оставляя окна для остановки и атаки.'},
+    {label:'Решение',text:'Милишники затрудняют доступ к дальникам; перемещение позволяет изменить ближайшую цель и переключить огонь. Детонирующие враги и огонь меняют маршруты, а рывки крупных противников заставляют учитывать, где окажется угроза после атаки.'},
+  ],
+  mastery: 'Позиционирование и реакция создают первый слой мастерства; осознанная сборка билда добавляет следующий.',
+  complex: 'Огонь перекрывает привычный обход', fire: 'Оставшийся огонь',
+  complexAlt: 'Та же группа лучников и милишник. Оставшийся справа огонь перекрывает прежний обход. Игрок обходит милишника слева, чтобы добраться до лучников.',
+  diagram: 'Пример: обход к приоритетной цели', player: 'Игрок', melee: 'Ближний бой', ranged: 'Лучники', route: 'Обход к лучникам',
+  alt: 'Игрок перед бойцом ближнего боя. За ним стоят два лучника. Дуга показывает возможный обход справа к лучникам.',
+  note: 'Схема тактической ситуации; позиции условны.',
+  spawn: 'Предупреждение о спауне — часть тактики',
+  spawnText: 'Индикаторы показывают места появления врагов заранее: игрок может оценить будущую угрозу и занять позицию до столкновения.',
+  calibration: 'Я калибровал время предупреждения с учётом скорости перемещения и того, насколько уверенно игрок справляется с боем: оставить время на подготовку, но не заставлять сильного игрока ждать уже неопасных врагов.',
+  spawnExample: 'Подготовить контролируемый взрыв',
+  spawnTactic: 'Увидев места появления детонирующих врагов, игрок может заранее занять позицию, спровоцировать взрыв сразу после их появления и отойти. Это позволяет устранить угрозу до того, как арена заполнится остальными противниками.',
+  steps: ['Занять позицию у индикатора', 'Спровоцировать детонацию', 'Отойти до взрыва'],
+  spawnAlts: ['Игрок заранее подходит к индикатору появления врага.', 'После появления врага игрок приближается и запускает детонацию.', 'Игрок отходит за пределы зоны взрыва.'],
+  control: 'Контроль создаёт окно для комбинаций',
+  controlText: 'Отбрасывание помогает управлять дистанцией, а оглушение временно останавливает угрозу. Все попадания по оглушённой цели становятся критическими: контроль создаёт окно для усиленной атаки и открывает возможности для комбинаций способностей и билдов.',
+  limits: 'Силу контроля я настраивал через сопротивления противников, накопление оглушения и защиту от повторного оглушения. Эти ограничения помогают сохранять угрозу врагов и не дают удерживать их в бесконечном оглушении.',
+  combo: ['Накопить оглушение', 'Оглушить цель', 'Попадания → 100% крит'],
+} : {
+  title: 'Designing tactical combat with movement as the only direct control',
+  framing: [
+    {label:'Starting constraint',text:'The hero automatically attacks the nearest target, and abilities trigger automatically too. Shooting usually requires standing still. I designed enemies and combat interactions around these existing rules.'},
+    {label:'Design goal',text:'Keep controls simple while letting positioning and reactions influence the outcome, with windows to stop and attack.'},
+    {label:'Solution',text:'Melee enemies obstruct access to ranged threats; movement changes the nearest target and redirects fire. Explosive enemies and fire reshape routes, while large charging enemies require planning around where the threat will end up.'},
+  ],
+  mastery: 'Positioning and reactions form the first layer of mastery; deliberate build choices add the next.',
+  complex: 'Fire blocks the familiar flank', fire: 'Persistent fire',
+  complexAlt: 'The same archers and melee enemy. Persistent fire on the right blocks the previous flank. The player moves around the left side to reach the archers.',
+  diagram: 'Example: flanking toward a priority target', player: 'Player', melee: 'Melee', ranged: 'Archers', route: 'Flank toward archers',
+  alt: 'The player faces a melee enemy with two archers behind it. A curved route passes around the right side toward the archers.',
+  note: 'Tactical diagram; positions are illustrative.',
+  spawn: 'Spawn warnings as a tactical tool',
+  spawnText: 'Indicators reveal enemy spawn locations in advance, giving the player time to assess the incoming threat and reposition before the encounter.',
+  calibration: 'I calibrated warning times around movement speed and how confidently the player handles combat: enough time to prepare, without making a strong player wait for enemies that no longer pose a serious threat.',
+  spawnExample: 'Set up a controlled explosion',
+  spawnTactic: 'By reading explosive enemies’ spawn locations, the player can position in advance, trigger detonation as soon as they appear and move away. This lets the player remove the threat before the arena fills with other enemies.',
+  steps: ['Position near the indicator', 'Trigger the detonation', 'Move away before the blast'],
+  spawnAlts: ['The player approaches an enemy spawn indicator in advance.', 'After the enemy appears, the player moves close enough to trigger detonation.', 'The player retreats outside the blast area.'],
+  control: 'Crowd control creates a combo window',
+  controlText: 'Knockback helps manage distance, while stun temporarily stops a threat. Every hit against a stunned target is a critical hit: control creates a window for increased damage and opportunities for ability combinations and builds.',
+  limits: 'I tuned control through enemy resistances, stun buildup and protection against repeated stuns. These constraints help preserve enemy threat and prevent indefinite stun locks.',
+  combo: ['Build up stun', 'Stun the target', 'Hits → 100% crit'],
+};
+---
+<section class="case-wide core-combat" aria-label="Core Combat Design">
+  <section class="combat-framing">
+    <h4>{c.title}</h4>
+    <dl>{c.framing.map((row,i)=><div class:list={['framing-row',{'framing-emphasis':i===2}]}><dt>{row.label}</dt><dd>{row.text}</dd></div>)}</dl>
+    <p class="mastery">{c.mastery}</p>
+    <div class="tactical-diagrams">
+    {[false,true].map(complex=><figure>
+      <figcaption>{complex?c.complex:c.diagram}</figcaption>
+      <svg viewBox="0 0 640 390" role="img" aria-label={complex?c.complexAlt:c.alt}>
+        <defs><marker id={`flank-arrow-${complex?1:0}-${ru?'ru':'en'}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="var(--color-accent)"/></marker></defs>
+        <rect x="18" y="18" width="604" height="354" rx="20" class="floor"/>
+        <g class="grid">{[120,220,320,420,520].map(x=><path d={`M${x} 18v354`}/>)}{[100,180,260].map(y=><path d={`M18 ${y}h604`}/>)}</g>
+        <path d={complex?"M320 284 C235 270 205 225 218 170 C230 120 260 105 278 105":"M320 284 C470 292 540 215 478 125 C454 93 415 82 373 85"} class="route" marker-end={`url(#flank-arrow-${complex?1:0}-${ru?'ru':'en'})`}/>
+        <path d="M320 268V202" class="direct"/>
+        {complex&&<>
+          <path d="M455 150Q525 130 550 185Q585 250 510 275Q450 285 435 230Z" class="fire-zone"/>
+          <text x="495" y="305">{c.fire}</text>
+        </>}
+        <g transform="translate(320 300)" class="player"><circle r="22"/><path d="m0-12 10 19-10-5-10 5Z"/><text y="48">{c.player}</text></g>
+        <g transform="translate(320 180)" class="enemy"><rect x="-24" y="-24" width="48" height="48" rx="9"/><path d="m-10 8 20-16m-20 0 20 16"/><text x="-45" y="6" text-anchor="end">{c.melee}</text></g>
+        {[278,362].map(x=><g transform={`translate(${x} 85)`} class="archer"><circle r="19"/><path d="M-5-11Q13 0-5 11V-11M-10 0H10"/></g>)}
+        <text x="320" y="49">{c.ranged}</text><text x={complex?150:466} y="333" class="route-label">{c.route}</text>
+      </svg>
+      <p class="note">{c.note}</p>
+    </figure>)}
+    </div>
+  </section>
+  <section class="combat-block text-block">
+    <h4>{c.spawn}</h4><p>{c.spawnText}</p><p>{c.calibration}</p>
+    <h5 class="spawn-example-title">{c.spawnExample}</h5><p>{c.spawnTactic}</p>
+    <ol class="sequence spawn-sequence">{c.steps.map((step,i)=><li>
+      <svg viewBox="0 0 260 160" role="img" aria-label={c.spawnAlts[i]}>
+        <rect x="8" y="8" width="244" height="144" rx="12" class="floor"/>
+        <circle cx="168" cy="75" r="44" class={i===0?'spawn-ring':i===1?'blast-warning':'blast-area'}/>
+        {i===0?<circle cx="168" cy="75" r="15" class="spawn-ring"/>:<g transform="translate(168 75)" class="enemy"><circle r="14" class="explosive-enemy"/><path d="M0-8V2m0 4v2"/></g>}
+        <path d={i===0?'M58 105 107 88':i===1?'M93 97 126 85':'M109 94 62 110'} class="route"/>
+        <g transform={`translate(${i===1?122:48} ${i===1?90:112})`} class="player"><circle r="14"/><path d="m0-8 7 13-7-3-7 3Z"/></g>
+      </svg>
+      <div><span>{`0${i+1}`}</span>{step}</div>
+    </li>)}</ol>
+  </section>
+  <section class="combat-block text-block">
+    <h4>{c.control}</h4><p>{c.controlText}</p><p>{c.limits}</p>
+    <ol class="sequence combo">{c.combo.map((step,i)=><li><span>{`0${i+1}`}</span>{step}</li>)}</ol>
+  </section>
+</section>
+<style>
+  .core-combat{display:grid;gap:var(--space-8);padding-top:var(--space-4)}
+  .text-block>p{max-width:var(--prose-width)}
+  p{margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description)}
+  .mastery{max-width:var(--prose-width);margin-top:var(--space-4)}
+  .combat-framing dl{display:grid;gap:var(--space-3);margin:var(--space-6) 0 0}
+  .framing-row{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:var(--space-4);padding:var(--space-4);border-left:3px solid var(--color-border)}
+  .framing-row dt{font-size:var(--font-size-caption);font-weight:var(--font-weight-semibold);color:var(--color-text-muted);padding-top:.2rem}
+  .framing-row dd{margin:0;max-width:var(--prose-width);color:var(--color-text-muted);font-size:var(--font-size-description)}
+  .framing-emphasis{background:var(--color-surface);border-left-color:var(--color-accent);border-radius:0 var(--radius-medium) var(--radius-medium) 0}.framing-emphasis dt{color:var(--color-accent)}.framing-emphasis dd{color:var(--color-text)}
+  @media(max-width:600px){.framing-row{grid-template-columns:1fr;gap:var(--space-2)}.framing-row dt{padding-top:0}}
+  .combat-block{border-top:1px solid var(--color-border);padding-top:var(--space-6)}
+  .tactical-diagrams{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-top:var(--space-6)}
+  h4{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}
+  figure{margin:0;padding:var(--space-4);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-medium)}
+  figcaption{font-size:var(--font-size-caption);color:var(--color-text);font-weight:600}
+  svg{display:block;width:100%;height:auto;margin-top:var(--space-3);overflow:visible}
+  .floor{fill:var(--color-background);stroke:var(--color-border)}.grid{fill:none;stroke:var(--color-border);opacity:.35}
+  .route{fill:none;stroke:var(--color-accent);stroke-width:3;stroke-dasharray:7 5}.direct{stroke:var(--color-text-muted);stroke-width:2;stroke-dasharray:4 6;opacity:.5}
+  .player circle{fill:var(--color-accent);stroke:var(--color-accent)}.player path{fill:var(--color-surface)}
+  .enemy rect,.archer circle{fill:var(--color-surface);stroke:#dca572;stroke-width:2}.enemy path,.archer path{fill:none;stroke:#dca572;stroke-width:2}
+  svg text{fill:var(--color-text-muted);font:16px system-ui,sans-serif;text-anchor:middle}.enemy text{text-anchor:end}.route-label{fill:var(--color-accent);font-size:14px}
+  .fire-zone{fill:#da794733;stroke:#dc8c59;stroke-width:2;stroke-dasharray:5 4}
+  .note{font-size:var(--font-size-caption);margin-top:var(--space-2)}
+  .spawn-example-title{margin:var(--space-6) 0 0;font-size:var(--font-size-description)}
+  .spawn-ring{fill:none;stroke:#dca572;stroke-width:2;stroke-dasharray:5 5}.blast-warning{fill:#da794719;stroke:#dc8c59;stroke-width:2;stroke-dasharray:5 4}.blast-area{fill:#da794755;stroke:#dc8c59;stroke-width:2}.explosive-enemy{fill:var(--color-surface);stroke:#dca572;stroke-width:2}
+  .spawn-sequence svg{margin:0 0 var(--space-3)}
+  .sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:var(--space-4) 0 0;list-style:none;border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface)}
+  .sequence li{padding:var(--space-4);font-size:var(--font-size-caption);color:var(--color-text)}.sequence li+li{border-left:1px solid var(--color-border)}.sequence span{display:block;color:var(--color-accent);margin-bottom:var(--space-2);font-variant-numeric:tabular-nums}.combo li:last-child{color:var(--color-accent);font-weight:600}
+  @media(max-width:850px){.tactical-diagrams{grid-template-columns:1fr}}
+  @media(max-width:500px){.sequence{grid-template-columns:1fr}.sequence li+li{border-left:0;border-top:1px solid var(--color-border)}.sequence li{display:flex;gap:var(--space-3)}.sequence span{margin:0}.spawn-sequence li{display:block}.spawn-sequence li>div{display:flex;gap:var(--space-3)}figure{padding:var(--space-3)}}
+</style>
