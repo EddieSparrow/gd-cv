@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '@/assets/about/eduard.png';
+const ru = Astro.currentLocale === 'ru';
+const c = ru ? {
+  title: 'Привет, я Эдуард',
+  lead: 'Я придумывал игры ещё до того, как узнал слово «геймдизайн».',
+  watch: 'Больше всего люблю смотреть, как люди играют в то, что я придумал.',
+  moments: 'Вот игрок пытается разгадать босса. Вот следует предусмотренному мной маршруту. А вот отклоняется от него и находит совершенно неожиданное решение.',
+  surprise: 'Последнее — отдельное удовольствие. Ради таких моментов могу часами смотреть чужие прохождения.',
+  play: 'Кажется, я разучился просто играть.',
+  bad: 'Особенно в плохие игры.',
+  questions: 'Почему мне скучно? Где игра перестала работать? Почему разработчики приняли такое решение? Какие ограничения им мешали?',
+  understand: 'Разобраться, почему плохая игра не работает, иногда интереснее, чем понять, почему хорошая — работает.',
+  closing: 'В общем, я люблю не только создавать игры, но и разбираться, как они устроены. И всегда рад пообщаться с теми, кому это тоже интересно.',
+  contact: 'Написать мне',
+} : {
+  title: 'Hi, I’m Eduard',
+  lead: 'I was making up games before I knew the term “game design.”',
+  watch: 'What I love most is watching people play something I designed.',
+  moments: 'A player tries to figure out a boss. Another follows the route I planned. Then someone takes a different path and finds a completely unexpected solution.',
+  surprise: 'That last one is a particular joy. I can spend hours watching other people’s playthroughs for moments like these.',
+  play: 'I think I’ve forgotten how to just play.',
+  bad: 'Especially bad games.',
+  questions: 'Why am I bored? Where did the game stop working? Why did the developers make that decision? What constraints were they dealing with?',
+  understand: 'Figuring out why a bad game doesn’t work can be more interesting than understanding why a good one does.',
+  closing: 'I love both creating games and understanding how they work. And I’m always happy to talk with people who share that curiosity.',
+  contact: 'Get in touch',
+};
+---
+<main class="container about-page">
+ <div class="reading-column">
+  <section class="introduction" aria-labelledby="about-title">
+    <div class="intro-copy">
+      <h1 id="about-title">{c.title}</h1>
+      <p class="lead"><strong>{c.lead}</strong></p>
+      {ru ? <p>Сначала настолки и дворовые игры с собственными правилами. Потом карты и моды для <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Позже немного поучаствовал в разработке так и не вышедшей <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>. Сейчас вместе с командой делаю <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a> — проектирую боевые системы, боссов и прогрессию. А в свободное время разрабатываю собственный PC-прототип <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> — экшен про вылазки в заражённый город.</p> : <p>First came board games and playground games with my own rules. Then maps and mods for <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Later, I briefly contributed to <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>, which never released. Now I’m working with a team on <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a>, designing combat systems, bosses and progression. In my spare time, I’m developing my own PC prototype, <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> — an action game about expeditions into an infected city.</p>}
+    </div>
+
+  </section>
+  <div class="story">
+    <section aria-labelledby="watch-title">
+      <h2 id="watch-title" class="watch-heading">{c.watch}</h2>
+      <p>{c.moments}</p>
+      <p>{c.surprise}</p>
+    </section>
+    <section aria-labelledby="play-title">
+      <h2 id="play-title" class="reflection-heading">{c.play}</h2>
+      <p>{c.bad}</p>
+      <p>{c.questions}</p>
+      <p>{c.understand}</p>
+    </section>
+    <footer>
+      <p><strong>{c.closing}</strong></p>
+      <a class="contact" href="mailto:eddiesparrow34@gmail.com">{c.contact}<span aria-hidden="true"> ↗</span></a>
+    </footer>
+  </div>
+ </div>
+    <figure class="portrait">
+      <Image src={portrait} alt={ru ? 'Эдуард Воробьев' : 'Eduard Vorobev'} widths={[400, 640, 960]} sizes="(max-width: 800px) 90vw, 350px" format="webp" loading="eager" fetchpriority="high" />
+    </figure>
+</main>
+<style>
+  .about-page { display: grid; grid-template-columns: minmax(0, 64ch) minmax(15rem, 22rem); gap: clamp(2rem, 5vw, 4rem); align-items: start; padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem); }
+  .reading-column { min-width: 0; }
+  .introduction { margin: 0; }
+  h1 { margin: 0 0 var(--space-6); font-size: clamp(2.5rem, 1.75rem + 2.5vw, 4rem); letter-spacing: -.035em; }
+  p { margin: 0 0 var(--space-4); color: var(--color-text-muted); line-height: 1.75; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.5; color: var(--color-text); margin-bottom: var(--space-6); }
+  strong { font-weight: var(--font-weight-medium); }
+  a { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--color-accent) 50%, transparent); }
+  a:hover { text-decoration-color: currentColor; }
+  .portrait { margin: 0; border-radius: 1rem; overflow: hidden; background: var(--color-surface); }
+  .portrait :global(img) { display: block; width: 100%; height: auto;  }
+  .story { margin-top: 2.5rem; }
+  .story section + section { margin-top: 2.5rem; }
+  h2 { margin: 0 0 var(--space-4); line-height: 1.35; letter-spacing: -.02em; text-wrap: pretty; }
+  .watch-heading { font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); color: var(--color-accent); }
+  .reflection-heading { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); }
+  footer { margin-top: 2.5rem; padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+  footer p { color: var(--color-text); }
+  .contact { display: inline-block; padding-block: .5rem; margin-top: var(--space-2); font-size: var(--font-size-description); }
+  @media(max-width:800px) {
+    .about-page { grid-template-columns: 1fr; gap: var(--space-8); }
+    .portrait { grid-row: 1; width: min(100%, 30rem); }
+
+
+  }
+</style>

@@ -11,7 +11,7 @@ const isAbout = Astro.url.pathname.replace(/\/$/, '') === about.replace(/\/$/, '
 <header class="site-header container">
   <a class="wordmark" href={home}>{locale === 'ru' ? 'ЭДУАРД ВОРОБЬЕВ' : 'EDUARD VOROBEV'}</a>
   <nav aria-label={locale === 'ru' ? 'Основная навигация' : 'Main navigation'}>
-    <a class="about-link" href={about} aria-current={isAbout ? 'page' : undefined}>About</a>
+    <a class="about-link" href={about} aria-current={isAbout ? 'page' : undefined}>{locale === 'ru' ? 'Обо мне' : 'About'}</a>
     <div class="contacts">
       <a class="icon-link" href="mailto:eddiesparrow34@gmail.com" aria-label={locale === 'ru' ? 'Написать на Gmail' : 'Email me on Gmail'}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
