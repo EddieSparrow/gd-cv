@@ -1,33 +1,31 @@
 import MechanicBlock from '@/components/MechanicBlock.astro';
 import InfiniteIslandDesign from '@/components/InfiniteIslandDesign.astro';
 import BossPacing from '@/components/BossPacing.astro';
-import DungeonCombatDesign from '@/components/DungeonCombatDesign.astro';
+import CoopExperience from '@/components/CoopExperience.astro';
 import CoreCombatDesign from '@/components/CoreCombatDesign.astro';
 import BuildProgressionDesign from '@/components/BuildProgressionDesign.astro';
 import FirstIslandDesign from '@/components/FirstIslandDesign.astro';
 import BalanceLabDesign from '@/components/BalanceLabDesign.astro';
 
-<MechanicBlock id="infinite-island" title="01 — Бесконечный остров" description="Полностью созданный режим: управляемая генерация встреч, темп и прогрессия.">
+<MechanicBlock id="infinite-island" title="01 - Бесконечная арена" description="Полностью созданный режим: управляемая генерация встреч, темп и прогрессия.">
   <InfiniteIslandDesign />
 </MechanicBlock>
 
-<MechanicBlock id="combat-design" title="02 — Боевые системы и боссы" description="Тактические решения при автоматических атаках: позиционирование, взаимодействия способностей и дизайн Rotfather.">
+<MechanicBlock id="combat-design" title="02 - Боевые системы и боссы" description="Тактические решения при автоматических атаках: позиционирование, взаимодействия способностей и дизайн Rotfather.">
   <CoreCombatDesign />
   <BossPacing />
 </MechanicBlock>
 
-<MechanicBlock id="build-progression" title="03 — Билды и прогрессия" description="Как я связывал силу способностей, вероятность сборки и темп развития игрока.">
+<MechanicBlock id="build-progression" title="03 - Билды и прогрессия" description="Как я связывал силу способностей, вероятность сборки и темп развития игрока.">
   <BuildProgressionDesign />
 </MechanicBlock>
 
-<MechanicBlock id="first-time-experience" title="04 — Первый опыт игрока" description="Как я выстраивал освоение механик и ощущение опасности при заданной гарантированной победе.">
+<MechanicBlock id="first-time-experience" title="04 - Первый опыт игрока" description="Как я выстраивал освоение механик и ощущение опасности при заданной гарантированной победе.">
   <FirstIslandDesign />
 </MechanicBlock>
 
-<MechanicBlock id="dungeon-combat" title="05 — Кооперативный босс-рейд" description="Как я адаптировал развитие билда и мобильную камеру под бой двух игроков с боссами.">
-  <DungeonCombatDesign />
-</MechanicBlock>
-
-<MechanicBlock id="balance-lab" title="06 — Лаборатория баланса" description="Собственный инструмент для проверки силы и доступности билдов на актуальных данных игры.">
+<MechanicBlock id="balance-lab" title="05 - Лаборатория баланса" description="Собственный инструмент для проверки силы и доступности билдов на актуальных данных игры.">
   <BalanceLabDesign />
 </MechanicBlock>
+
+<CoopExperience />

@@ -13,9 +13,10 @@ const c = ru ? {
   diagram: 'Пример: обход к приоритетной цели', player: 'Игрок', melee: 'Ближний бой', ranged: 'Лучники', route: 'Обход к лучникам',
   alt: 'Игрок перед бойцом ближнего боя. За ним стоят два лучника. Дуга показывает возможный обход справа к лучникам.',
   note: 'Схема тактической ситуации; позиции условны.',
-  spawn: 'Предупреждение о спауне — часть тактики',
+  spawn: 'Предупреждение о спауне - часть тактики',
   spawnText: 'Индикаторы показывают места появления врагов заранее: игрок может оценить будущую угрозу и занять позицию до столкновения.',
   calibration: 'Я калибровал время предупреждения с учётом скорости перемещения и того, насколько уверенно игрок справляется с боем: оставить время на подготовку, но не заставлять сильного игрока ждать уже неопасных врагов.',
+  spawnDisclosure: 'Пример пользы индикатора спауна',
   spawnExample: 'Подготовить контролируемый взрыв',
   spawnTactic: 'Увидев места появления детонирующих врагов, игрок может заранее занять позицию, спровоцировать взрыв сразу после их появления и отойти. Это позволяет устранить угрозу до того, как арена заполнится остальными противниками.',
   steps: ['Занять позицию у индикатора', 'Спровоцировать детонацию', 'Отойти до взрыва'],
@@ -40,6 +41,7 @@ const c = ru ? {
   spawn: 'Spawn warnings as a tactical tool',
   spawnText: 'Indicators reveal enemy spawn locations in advance, giving the player time to assess the incoming threat and reposition before the encounter.',
   calibration: 'I calibrated warning times around movement speed and how confidently the player handles combat: enough time to prepare, without making a strong player wait for enemies that no longer pose a serious threat.',
+  spawnDisclosure: 'Example: the value of a spawn indicator',
   spawnExample: 'Set up a controlled explosion',
   spawnTactic: 'By reading explosive enemies’ spawn locations, the player can position in advance, trigger detonation as soon as they appear and move away. This lets the player remove the threat before the arena fills with other enemies.',
   steps: ['Position near the indicator', 'Trigger the detonation', 'Move away before the blast'],
@@ -79,6 +81,8 @@ const c = ru ? {
   </section>
   <section class="combat-block text-block">
     <h4>{c.spawn}</h4><p>{c.spawnText}</p><p>{c.calibration}</p>
+    <details class="spawn-example">
+    <summary>{c.spawnDisclosure}</summary>
     <h5 class="spawn-example-title">{c.spawnExample}</h5><p>{c.spawnTactic}</p>
     <ol class="sequence spawn-sequence">{c.steps.map((step,i)=><li>
       <svg viewBox="0 0 260 160" role="img" aria-label={c.spawnAlts[i]}>
@@ -90,6 +94,7 @@ const c = ru ? {
       </svg>
       <div><span>{`0${i+1}`}</span>{step}</div>
     </li>)}</ol>
+    </details>
   </section>
   <section class="combat-block text-block">
     <h4>{c.control}</h4><p>{c.controlText}</p><p>{c.limits}</p>
@@ -120,7 +125,10 @@ const c = ru ? {
   svg text{fill:var(--color-text-muted);font:16px system-ui,sans-serif;text-anchor:middle}.enemy text{text-anchor:end}.route-label{fill:var(--color-accent);font-size:14px}
   .fire-zone{fill:#da794733;stroke:#dc8c59;stroke-width:2;stroke-dasharray:5 4}
   .note{font-size:var(--font-size-caption);margin-top:var(--space-2)}
-  .spawn-example-title{margin:var(--space-6) 0 0;font-size:var(--font-size-description)}
+  .spawn-example{margin-top:var(--space-6);padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-medium)}
+  .spawn-example>summary{cursor:pointer;color:var(--color-accent);font-size:var(--font-size-description)}
+  .spawn-example>p{max-width:var(--prose-width)}
+  .spawn-example-title{margin:var(--space-4) 0 0;font-size:var(--font-size-description)}
   .spawn-ring{fill:none;stroke:#dca572;stroke-width:2;stroke-dasharray:5 5}.blast-warning{fill:#da794719;stroke:#dc8c59;stroke-width:2;stroke-dasharray:5 4}.blast-area{fill:#da794755;stroke:#dc8c59;stroke-width:2}.explosive-enemy{fill:var(--color-surface);stroke:#dca572;stroke-width:2}
   .spawn-sequence svg{margin:0 0 var(--space-3)}
   .sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:var(--space-4) 0 0;list-style:none;border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface)}

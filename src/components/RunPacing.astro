@@ -6,21 +6,19 @@ const locale = Astro.currentLocale === 'ru' ? 'ru' : 'en';
 const ru=locale==='ru';
 const waves=getPacingWaves(25,locale);
 const c=ru?{
-  goal:'Целью было сохранить в бесконечном режиме темп обычных островов: чередование интенсивных столкновений, коротких разрядок и новых пиков давления.',
-  process:'На обычных островах я настраивал этот ритм итеративно через собственные прохождения: выявлял участки, где бой начинал затягиваться, корректировал конфигурацию волн и повторно проверял ощущение темпа. Откалиброванную последовательность пятого острова использовал как основу для генератора: система сохраняет чередование характеров встреч, варьируя конкретный состав и способ появления противников.',
-  protection:'Передышки закрепил отдельными правилами: сниженный бюджет, меньшая плотность врагов и ограниченный состав. Защитил их от смещения профиля уровня и вмешательства адаптивного директора, чтобы другие системы сохраняли запланированные участки облегчения.',
+  goal:'Целью было сохранить в бесконечном режиме темп обычных арен: чередование интенсивных столкновений, коротких разрядок и новых пиков давления.',
+  process:'На обычных аренах я настраивал этот ритм итеративно через собственные прохождения: выявлял участки, где бой начинал затягиваться, корректировал конфигурацию волн и повторно проверял ощущение темпа. Откалиброванную последовательность пятой арены использовал как основу для генератора: система сохраняет чередование характеров встреч, варьируя конкретный состав и способ появления противников.',
+  protection:'Передышки закрепил отдельными правилами: сниженный бюджет, меньшая плотность врагов и ограниченный состав. Защитил их от смещения профиля арены и вмешательства адаптивного директора, чтобы другие системы сохраняли запланированные участки облегчения.',
   chart:'Задуманный ритм забега',length:'Длина арены',wave:'Волна',unit:'волн',fight:'Обычная встреча',rest:'Передышка',boss:'Босс',
-  caption:'Условная кривая ожидаемого напряжения. Расположение передышек и боссов опирается на правила игры; высота линии — дизайнерская интерпретация, а не измеренные эмоции игроков. Общий подъём отражает рост бюджета и характеристик врагов.',
   example:'Для 50 волн показан один вариант последовательности: во второй половине порядок встреч и передышек варьируется.',
   recoveryTitle:'Передышка через бой',
   recovery:'Лёгкие противники позволяют снизить давление, сохранив активное участие игрока. Встречи вроде «Орды тремя натисками» также создают возможность восстановить здоровье регенерацией или вампиризмом перед следующим сложным участком.',
   nojs:'Показан ритм арены на 25 волн. Включите JavaScript для переключения длины арены и просмотра отдельных волн.',
 }: {
-  goal:'The goal was to preserve the pace of ordinary islands in the endless mode: alternating intense encounters, brief releases and renewed peaks of pressure.',
-  process:'I tuned this rhythm on ordinary islands through repeated personal playthroughs: identifying sections where combat began to drag, adjusting wave configurations and playing again to reassess the pace. I used Island 5’s calibrated sequence as the generator’s foundation: the system preserves the alternation of encounter types while varying enemy compositions and arrival patterns.',
-  protection:'I gave breathers dedicated rules: lower budgets, fewer simultaneous enemies and a restricted roster. I protected them from level-profile biases and adaptive-director intervention so other systems would preserve the intended relief.',
+  goal:'The goal was to preserve the pace of standard arenas in the endless mode: alternating intense encounters, brief releases and renewed peaks of pressure.',
+  process:'I tuned this rhythm on standard arenas through repeated personal playthroughs: identifying sections where combat began to drag, adjusting wave configurations and playing again to reassess the pace. I used Arena 5’s calibrated sequence as the generator’s foundation: the system preserves the alternation of encounter types while varying enemy compositions and arrival patterns.',
+  protection:'I gave breathers dedicated rules: lower budgets, fewer simultaneous enemies and a restricted roster. I protected them from arena-profile biases and adaptive-director intervention so other systems would preserve the intended relief.',
   chart:'Intended run pacing',length:'Arena length',wave:'Wave',unit:'waves',fight:'Ordinary encounter',rest:'Breather',boss:'Boss',
-  caption:'A schematic curve of expected tension. Breather and boss positions follow game rules; the line’s height is a design interpretation, not measured player emotion. The overall rise reflects growing budgets and enemy stats.',
   example:'The 50-wave view shows one generated sequence: encounter and breather order varies in the second half.',
   recoveryTitle:'Recovery through combat',
   recovery:'Light enemies reduce pressure while keeping the player actively engaged. Encounters such as “Three horde surges” also offer a chance to recover health through regeneration or lifesteal before the next demanding section.',
@@ -44,7 +42,6 @@ const c=ru?{
       <p class="long-example" data-long-example hidden>{c.example}</p>
       <noscript><p>{c.nojs}</p></noscript>
     </run-pacing-chart>
-    <figcaption>{c.caption}</figcaption>
   </figure>
   <div class="pacing-copy recovery"><h6>{c.recoveryTitle}</h6><p>{c.recovery}</p></div>
 </section>

@@ -3,28 +3,22 @@ import { Image } from 'astro:assets';
 import portrait from '@/assets/about/eduard.png';
 const ru = Astro.currentLocale === 'ru';
 const c = ru ? {
-  title: 'Привет, я Эдуард',
+  title: 'Привет, я Эд',
   lead: 'Я придумывал игры ещё до того, как узнал слово «геймдизайн».',
   watch: 'Больше всего люблю смотреть, как люди играют в то, что я придумал.',
-  moments: 'Вот игрок пытается разгадать босса. Вот следует предусмотренному мной маршруту. А вот отклоняется от него и находит совершенно неожиданное решение.',
-  surprise: 'Последнее — отдельное удовольствие. Ради таких моментов могу часами смотреть чужие прохождения.',
-  play: 'Кажется, я разучился просто играть.',
-  bad: 'Особенно в плохие игры.',
-  questions: 'Почему мне скучно? Где игра перестала работать? Почему разработчики приняли такое решение? Какие ограничения им мешали?',
-  understand: 'Разобраться, почему плохая игра не работает, иногда интереснее, чем понять, почему хорошая — работает.',
-  closing: 'В общем, я люблю не только создавать игры, но и разбираться, как они устроены. И всегда рад пообщаться с теми, кому это тоже интересно.',
+  moments: 'Как игрок сражается, изучает, задаёт вопросы (я не отвечаю, игра должна ответить) и отклоняется от маршрута.',
+  surprise: 'Последнее обожаю особенно:',
+  outcomes: ['если мой замысел не выдерживает неожиданного хода - я учусь на этом;', 'а если всё работает, хотя я такого решения даже не предполагал, - значит, система оказалась гибче, чем я сам думал!'],
+  hobbies: 'В свободное время я пишу книгу и путешествую, а ещё одно моё «нишевое» хобби - разбирать неудачные игры: думать, что именно там не работает, как я бы это исправил и почему разработчики это не сделали.',
   contact: 'Написать мне',
 } : {
-  title: 'Hi, I’m Eduard',
+  title: 'Hi, I’m Ed',
   lead: 'I was making up games before I knew the term “game design.”',
   watch: 'What I love most is watching people play something I designed.',
-  moments: 'A player tries to figure out a boss. Another follows the route I planned. Then someone takes a different path and finds a completely unexpected solution.',
-  surprise: 'That last one is a particular joy. I can spend hours watching other people’s playthroughs for moments like these.',
-  play: 'I think I’ve forgotten how to just play.',
-  bad: 'Especially bad games.',
-  questions: 'Why am I bored? Where did the game stop working? Why did the developers make that decision? What constraints were they dealing with?',
-  understand: 'Figuring out why a bad game doesn’t work can be more interesting than understanding why a good one does.',
-  closing: 'I love both creating games and understanding how they work. And I’m always happy to talk with people who share that curiosity.',
+  moments: 'How a player fights, explores, asks questions (I don’t answer; the game should) and strays from the intended path.',
+  surprise: 'I especially love that last part:',
+  outcomes: ['if an unexpected move breaks my design, I learn from it;', 'and if everything works, even though I never imagined that solution, the system has turned out to be more flexible than I thought!'],
+  hobbies: 'In my free time, I’m writing a book and travelling. Another niche hobby of mine is dissecting unsuccessful games: thinking about what exactly doesn’t work, how I would fix it and why the developers didn’t.',
   contact: 'Get in touch',
 };
 ---
@@ -34,7 +28,7 @@ const c = ru ? {
     <div class="intro-copy">
       <h1 id="about-title">{c.title}</h1>
       <p class="lead"><strong>{c.lead}</strong></p>
-      {ru ? <p>Сначала настолки и дворовые игры с собственными правилами. Потом карты и моды для <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Позже немного поучаствовал в разработке так и не вышедшей <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>. Сейчас вместе с командой делаю <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a> — проектирую боевые системы, боссов и прогрессию. А в свободное время разрабатываю собственный PC-прототип <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> — экшен про вылазки в заражённый город.</p> : <p>First came board games and playground games with my own rules. Then maps and mods for <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Later, I briefly contributed to <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>, which never released. Now I’m working with a team on <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a>, designing combat systems, bosses and progression. In my spare time, I’m developing my own PC prototype, <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> — an action game about expeditions into an infected city.</p>}
+      {ru ? <p>Сначала настолки и дворовые игры с собственными правилами (компов у нас ещё не было). Потом карты и моды для <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Позже немного поучаствовал в разработке так и не вышедшей <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>. Сейчас вместе с командой делаю <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a> - проектирую боевые системы, боссов и прогрессию. А в свободное время разрабатываю собственный PC-прототип <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> - экшен про вылазки в заражённый город.</p> : <p>First came board games and playground games with my own rules (we didn’t have computers yet). Then maps and mods for <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Later, I briefly contributed to <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>, which never released. Now I’m working with a team on <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a>, designing combat systems, bosses and progression. In my spare time, I’m developing my own PC prototype, <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> - an action game about expeditions into an infected city.</p>}
     </div>
 
   </section>
@@ -42,17 +36,23 @@ const c = ru ? {
     <section aria-labelledby="watch-title">
       <h2 id="watch-title" class="watch-heading">{c.watch}</h2>
       <p>{c.moments}</p>
-      <p>{c.surprise}</p>
+      <p class="outcomes-intro"><strong>{c.surprise}</strong></p>
+      <ul class="outcomes">{c.outcomes.map(outcome => <li>{outcome}</li>)}</ul>
     </section>
-    <section aria-labelledby="play-title">
-      <h2 id="play-title" class="reflection-heading">{c.play}</h2>
-      <p>{c.bad}</p>
-      <p>{c.questions}</p>
-      <p>{c.understand}</p>
+    <section aria-label={ru ? 'Хобби' : 'Hobbies'}>
+      <p>{c.hobbies}</p>
     </section>
     <footer>
-      <p><strong>{c.closing}</strong></p>
-      <a class="contact" href="mailto:eddiesparrow34@gmail.com">{c.contact}<span aria-hidden="true"> ↗</span></a>
+      <details class="contact">
+        <summary>{c.contact}<span class="contact-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="contact-options">
+          <a class="email-address" href="mailto:eddiesparrow34@gmail.com">eddiesparrow34@gmail.com</a>
+          <div class="contact-links">
+            <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=eddiesparrow34%40gmail.com" target="_blank" rel="noopener noreferrer">{ru ? 'Открыть Gmail' : 'Open Gmail'} ↗</a>
+            <a href="https://t.me/Eddie_Sparrow" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+          </div>
+        </div>
+      </details>
     </footer>
   </div>
  </div>
@@ -74,13 +74,23 @@ const c = ru ? {
   .portrait { margin: 0; border-radius: 1rem; overflow: hidden; background: var(--color-surface); }
   .portrait :global(img) { display: block; width: 100%; height: auto;  }
   .story { margin-top: 2.5rem; }
+  .outcomes-intro { margin-bottom: var(--space-2); color: var(--color-text); }
+  .outcomes { margin: 0; padding-inline-start: 1.25em; color: var(--color-text-muted); line-height: 1.75; }
+  .outcomes li + li { margin-top: var(--space-3); }
   .story section + section { margin-top: 2.5rem; }
   h2 { margin: 0 0 var(--space-4); line-height: 1.35; letter-spacing: -.02em; text-wrap: pretty; }
   .watch-heading { font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); color: var(--color-accent); }
-  .reflection-heading { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); }
   footer { margin-top: 2.5rem; padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
-  footer p { color: var(--color-text); }
-  .contact { display: inline-block; padding-block: .5rem; margin-top: var(--space-2); font-size: var(--font-size-description); }
+  .contact { margin-top: var(--space-2); font-size: var(--font-size-description); }
+  .contact summary { display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 2.75rem; color: var(--color-accent); cursor: pointer; list-style: none; }
+  .contact summary::-webkit-details-marker { display: none; }
+  .contact summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .contact-chevron { display: inline-block; }
+  .contact[open] .contact-chevron { transform: rotate(180deg); }
+  .contact-options { display: grid; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-surface); }
+  .email-address { width: fit-content; overflow-wrap: anywhere; user-select: text; }
+  .contact-links { display: flex; flex-wrap: wrap; gap: .5rem var(--space-4); }
+  .contact-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   @media(max-width:800px) {
     .about-page { grid-template-columns: 1fr; gap: var(--space-8); }
     .portrait { grid-row: 1; width: min(100%, 30rem); }

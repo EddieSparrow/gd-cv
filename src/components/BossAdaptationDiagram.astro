@@ -4,23 +4,24 @@ interface Props { versions:Version[]; title:string; intentLabel:string; ru:boole
 const {versions,title,intentLabel,ru}=Astro.props;
 const locale=ru?'ru':'en';
 const c=ru?{
- player:'Игрок',boss:'Rotfather',summons:'Ротмассы',poison:'Риск яда / поток',route:'Вариант обхода',previous:'Прежний маршрут под угрозой',
+ player:'Игрок',boss:'Rotfather',summons:'Ядовитые прислужники',poison:'Риск яда / поток',route:'Направление движения',previous:'Маршрут под угрозой',
  note:'Условная схема решений. Позиции, размеры зон и направление потока иллюстративны. Кольца у саммонов обозначают риск яда при их гибели и используются только для разбора.',
  descriptions:[
- 'Игрок находится ниже медленного босса и вне зоны захвата. Пространство справа свободно: можно отступать по дуге и сохранять дистанцию.',
- 'Босс и игрок на прежних позициях. Между ними появляются ротмассы; саммон справа делает прежний обход рискованным при ядовитом взрыве. Показан другой путь слева.',
- 'Сохраняются те же ротмассы и позиции. Поток босса перекрывает прежний левый маршрут. Игрок проходит между саммонами к боссу, обходит его справа и выходит за спину, сохраняя дистанцию от захвата.',
+ 'Игрок смотрит на босса и отступает назад, сохраняя дистанцию от захвата. Короткие остановки позволяют стрелять в босса. Тактика «отойти, остановиться, выстрелить» работает весь бой.',
+ 'Босс и игрок на прежних позициях. Между ними появляются ядовитые прислужники; саммон справа делает обход рискованным при ядовитом взрыве. Показан другой путь слева.',
+ 'Сохраняются те же ядовитые прислужники и позиции. Поток босса перекрывает прежний левый маршрут. Игрок проходит между саммонами к боссу, обходит его справа и выходит за спину, сохраняя дистанцию от захвата.',
  ],
 }:{
- player:'Player',boss:'Rotfather',summons:'Rotmasses',poison:'Poison risk / stream',route:'Possible route',previous:'Previous route under threat',
+ player:'Player',boss:'Rotfather',summons:'Poisonous minions',poison:'Poison risk / stream',route:'Movement direction',previous:'Route under threat',
  note:'An illustrative decision diagram. Positions, zone sizes and stream direction are schematic. Rings around summons represent poison risk on death and are shown only for analysis.',
  descriptions:[
- 'The player is below the slow boss and outside grab range. Open space on the right allows retreating along an arc while keeping distance.',
- 'Boss and player keep their positions. Rotmasses appear between them; the summon on the right makes the previous route risky if it explodes. An alternative route on the left is shown.',
- 'The same rotmasses and positions remain. The boss’s stream cuts across the previous left route. The player passes between the summons toward the boss, circles around his right side and moves behind him, keeping clear of the grab.',
+ 'The player faces the boss and backs away, staying outside grab range. Brief stops allow shots at the boss. The retreat, stop and shoot pattern works throughout the fight.',
+ 'Boss and player keep their positions. Poisonous minions appear between them; the summon on the right makes the route risky if it explodes. An alternative route on the left is shown.',
+ 'The same poisonous minions and positions remain. The boss’s stream cuts across the previous left route. The player passes between the summons toward the boss, circles around his right side and moves behind him, keeping clear of the grab.',
  ],
 };
 const summons=[{x:180,y:179},{x:116,y:183},{x:263,y:229}];
+const retreat='M180 260V286';
 const right='M194 248 C226 263 268 266 304 244';
 const left='M166 248 C139 264 103 269 64 252';
 const planned='M188 234 C208 222 222 208 226 188 C234 164 254 146 259 120 C265 83 245 50 210 38';
@@ -54,7 +55,8 @@ const planned='M188 234 C208 222 222 208 226 188 C234 164 254 146 259 120 C265 8
      <path class="summon-mark" d="M-5-2h1m8 0h1M-4 5q4 3 8 0" />
     </g>)}
     {index>0&&<g><path class="previous-route" d={index===1?right:left}/><path class="route-cross" d={index===1?'M252 250l12 12m-12 0 12-12':'M99 253l12 12m-12 0 12-12'}/></g>}
-    <path class="route" d={index===0?right:index===1?left:planned} marker-end={`url(#${id})`} />
+    <path class="route" d={index===0?retreat:index===1?left:planned} marker-end={`url(#${id})`} />
+    {index===0&&<g aria-hidden="true"><path class="shot-trail" d="M180 222V145"/><path class="shot-head" d="m180 138-4 8h8Z"/></g>}
     <g transform="translate(180 100)"><circle r="54" class="grab-range"/><circle r="26" class="boss"/><path class="boss-mark" d="M-14 1 0 13 14 1M-11-9v4m22-4v4" /></g>
     <g transform="translate(180 245)"><circle r="12" class="player"/><path class="player-mark" d="m0-7 6 11-6-3-6 3Z" /></g>
    </svg>
@@ -69,6 +71,7 @@ const planned='M188 234 C208 222 222 208 226 188 C234 164 254 146 259 120 C265 8
  .states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}.state{min-width:0;border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface);overflow:hidden;display:flex;flex-direction:column}
  header{padding:var(--space-4) var(--space-4) 0;min-height:6rem}.rank{margin:0 0 var(--space-2);font-size:var(--font-size-caption);font-weight:500;color:var(--color-accent)}h6{margin:0;font-size:var(--font-size-description);font-weight:600;line-height:1.4}
  svg{display:block;width:100%;height:auto;flex-shrink:0}.arena{fill:var(--color-background);stroke:var(--color-border);stroke-width:1.5}.arena-grid path{fill:none;stroke:var(--color-border);stroke-width:.6;opacity:.35}.grab-range{fill:color-mix(in srgb,var(--boss-ink) 6%,transparent);stroke:var(--boss-ink);stroke-width:1.4;stroke-dasharray:4 5;opacity:.6}.boss{fill:var(--color-surface);stroke:var(--boss-ink);stroke-width:2.5}.boss-mark{fill:none;stroke:var(--boss-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.player{fill:var(--color-accent);stroke:var(--color-background);stroke-width:2}.player-mark{fill:var(--color-background)}.poison-risk{fill:color-mix(in srgb,var(--poison-ink) 10%,transparent);stroke:var(--poison-ink);stroke-width:1.4;stroke-dasharray:4 4}.summon{fill:var(--color-surface);stroke:var(--poison-ink);stroke-width:2}.summon-mark{fill:none;stroke:var(--poison-ink);stroke-width:2;stroke-linecap:round}.stream{fill:color-mix(in srgb,var(--poison-ink) 22%,transparent);stroke:var(--poison-ink);stroke-width:1.5}.poison-hatch{stroke:var(--poison-ink);stroke-width:2;opacity:.25}.route{fill:none;stroke:var(--color-accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.arrow{fill:var(--color-accent)}.previous-route{fill:none;stroke:var(--color-text-muted);stroke-width:2;stroke-dasharray:5 5;opacity:.65}.route-cross{fill:none;stroke:var(--boss-ink);stroke-width:2.5;stroke-linecap:round}
+ .shot-trail{fill:none;stroke:var(--color-accent);stroke-width:2;stroke-dasharray:3 9;stroke-linecap:round;opacity:.75}.shot-head{fill:var(--color-accent);opacity:.75}
  .copy{padding:var(--space-4);border-top:1px solid var(--color-border);flex:1}.copy>p{margin:0;color:var(--color-text-muted);font-size:var(--font-size-caption)}.copy .intent-label{margin:var(--space-4) 0 var(--space-2);font-size:.75rem;color:var(--color-text-muted);letter-spacing:.035em;text-transform:uppercase}.copy .decision{color:var(--color-text);font-size:var(--font-size-description)}.diagram-note{max-width:var(--prose-width);font-size:var(--font-size-caption);color:var(--color-text-muted);margin:var(--space-4) 0 0}
  @media(max-width:760px){.states{grid-template-columns:1fr}.state{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}header{grid-column:1/-1;min-height:0;padding-bottom:var(--space-3)}.copy{border-top:0;border-left:1px solid var(--color-border)}}
  @media(max-width:500px){.state{display:flex}.copy{border-left:0;border-top:1px solid var(--color-border)}svg{max-width:24rem;align-self:center}.legend{gap:var(--space-2) var(--space-3)}}

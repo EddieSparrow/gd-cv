@@ -4,29 +4,29 @@ const { eyebrow, title } = Astro.props;
 const ru=Astro.currentLocale==='ru';
 const questions=ru?[
   {
-    question:'Что меняется при переходе на следующий уровень?',
-    answer:'Заново формируются составы волн и набор боссов, меняются арена и профиль противников — последние два не повторяются подряд. Рост требований задаётся характеристиками врагов и бюджетом волн. Каждый третий уровень расширяется с 25 до 50 волн и включает трёх боссов вместо двух.',
+    question:'Что меняется при переходе на следующую арену?',
+    answer:'Заново формируются составы волн и набор боссов, меняются окружение арены и профиль противников - последние два не повторяются подряд. Рост требований задаётся характеристиками врагов и бюджетом волн. Каждая третья арена расширяется с 25 до 50 волн и включает трёх боссов вместо двух.',
   },
   {
     question:'Зачем сохранять сгенерированный состав между попытками?',
-    answer:'Состав волн и боссы определяются при генерации уровня и сохраняются до перехода на следующий. Это позволяет игроку изучить конкретный набор угроз, подобрать под него билд и тактику, а затем проверить решение в повторной попытке. Поражение становится поводом скорректировать подход с учётом уже полученного опыта.',
+    answer:'Состав волн и боссы определяются при генерации арены и сохраняются до перехода на следующую арену. Это позволяет игроку изучить конкретный набор угроз, подобрать под него билд и тактику, а затем проверить решение в повторной попытке. Поражение становится поводом скорректировать подход с учётом уже полученного опыта.',
   },
   {
     question:'Зачем игроку продвигаться дальше?',
-    answer:'Следующий уровень предлагает новый набор встреч и проверку билда при возросших требованиях. Продвижение также повышает награды за победу: бонус постепенно достигает +20% на 31-м уровне и далее сохраняется. Так новый вызов сопровождается понятной прибавкой к награде.',
+    answer:'Следующая арена предлагает новый набор встреч и проверку билда при возросших требованиях. Продвижение также повышает награды за победу. Так новый вызов сопровождается понятной прибавкой к награде.',
   },
 ]:[
   {
-    question:'What changes on the next level?',
-    answer:'Wave compositions and the boss roster are generated anew, while the arena and enemy profile change without repeating back to back. Enemy stats and wave budgets govern the rising challenge. Every third level expands from 25 to 50 waves and includes three bosses instead of two.',
+    question:'What changes on the next arena?',
+    answer:'Wave compositions and the boss roster are generated anew, while the arena environment and enemy profile change without repeating back to back. Enemy stats and wave budgets govern the rising challenge. Every third arena expands from 25 to 50 waves and includes three bosses instead of two.',
   },
   {
     question:'Why preserve the generated composition across attempts?',
-    answer:'Wave compositions and bosses are determined when a level is generated and retained until the player advances. Players can learn that specific set of threats, choose a build and tactics around it, then test their approach on a retry. Defeat becomes an opportunity to adapt using what they have learned.',
+    answer:'Wave compositions and bosses are determined when an arena is generated and retained until the player advances. Players can learn that specific set of threats, choose a build and tactics around it, then test their approach on a retry. Defeat becomes an opportunity to adapt using what they have learned.',
   },
   {
     question:'Why keep progressing?',
-    answer:'The next level offers a new set of encounters and a test of the player’s build against higher demands. Progress also increases victory rewards: the bonus gradually reaches +20% at level 31 and stays at that cap. A new challenge comes with a clear increase in rewards.',
+    answer:'The next arena offers a new set of encounters and a test of the player’s build against higher demands. Progress also increases victory rewards. A new challenge comes with a clear increase in rewards.',
   },
 ];
 ---

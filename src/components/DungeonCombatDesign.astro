@@ -2,20 +2,20 @@
 const ru=Astro.currentLocale==='ru';
 const c=ru?{
  title:'Как я адаптировал бой и прогрессию для кооперативного рейда',
- role:'Идея режима была исходной задачей. Мой вклад — проектирование боя внутри данжа, включая торговца, камеру и взаимодействия игроков.',
+ role:'Идея режима была исходной задачей. Мой вклад - проектирование боя внутри данжа, включая торговца, камеру и взаимодействия игроков.',
  sections:[
-  {title:'Прогрессия без десятков боссов',problem:'На островах билд развивается через множество волн. Для босс-рейда повторять эту структуру количеством боссов было непрактично.',solution:'Я распределил бюджет улучшений между стартовой подготовкой и наградами у торговца. Игрок получает несколько последовательных выборов из трёх способностей, а реролл за ресурс позволяет скорректировать сборку в режиме с более высоким риском.'},
-  {title:'Главная угроза — в поле зрения',problem:'Увеличенная кооперативная арена не помещалась в мобильный кадр. Следование только за игроком оставляло босса за экраном: не было видно его атак и результатов собственной стрельбы.',solution:'После ограниченного следования я настроил кадрирование пары «локальный игрок — босс» со смещением и отдалением. Это позволяет видеть главную угрозу и результаты стрельбы. У напарника независимая камера; при предельном расстоянии приоритет видимости остаётся у локального игрока.'},
+  {title:'Прогрессия без десятков боссов',problem:'На аренах билд развивается через множество волн. Для босс-рейда повторять эту структуру количеством боссов было непрактично.',solution:'Я распределил бюджет улучшений между стартовой подготовкой и наградами у торговца. Игрок получает несколько последовательных выборов из трёх способностей, а реролл за ресурс позволяет скорректировать сборку в режиме с более высоким риском.'},
+  {title:'Главная угроза - в поле зрения',problem:'Увеличенная кооперативная арена не помещалась в мобильный кадр. Следование только за игроком оставляло босса за экраном: не было видно его атак и результатов собственной стрельбы.',solution:'После ограниченного следования я настроил кадрирование пары «локальный игрок - босс» со смещением и отдалением. Это позволяет видеть главную угрозу и результаты стрельбы. У напарника независимая камера; при предельном расстоянии приоритет видимости остаётся у локального игрока.'},
  ],
  supportTitle:'Поддержка меняет позиционирование',support:'Игроки могут воскрешать друг друга. Лечебная аура поощряет сближение ради восстановления, но создаёт риск обоим попасть под одну атаку.',
  problem:'Условие',solution:'Решение',
  schedule:'Расписание предложений',steps:['Старт: 3 выбора','После промежуточного босса: 2','После четвёртого босса: 3'],
- note:'Каждый выбор — одна способность из трёх. После финального босса забег завершается; эти числа описывают выдачу торговца, а не все награды режима.',
+ note:'Каждый выбор - одна способность из трёх. После финального босса забег завершается; эти числа описывают выдачу торговца, а не все награды режима.',
 }:{
  title:'Adapting combat and progression for a co-op raid',
  role:'The mode concept was the starting brief. My contribution was combat design inside the dungeon, including the merchant, camera and player interactions.',
  sections:[
-  {title:'Progression without dozens of bosses',problem:'On islands, builds develop over many waves. Recreating that structure through the number of bosses was impractical for a boss raid.',solution:'I distributed the upgrade budget between initial preparation and merchant rewards. Players receive several consecutive choices of one of three abilities, with resource-based rerolls to adjust their build in a higher-risk mode.'},
+  {title:'Progression without dozens of bosses',problem:'On arenas, builds develop over many waves. Recreating that structure through the number of bosses was impractical for a boss raid.',solution:'I distributed the upgrade budget between initial preparation and merchant rewards. Players receive several consecutive choices of one of three abilities, with resource-based rerolls to adjust their build in a higher-risk mode.'},
   {title:'Keeping the main threat in view',problem:'The larger co-op arena did not fit the mobile frame. Following only the player left the boss off-screen, hiding its attacks and the results of the player’s own shots.',solution:'After trying limited following, I framed the local player and boss as a pair, using panning and pullback to keep the main threat and shot results visible. The partner has an independent camera; at the distance limit, the local player takes priority.'},
  ],
  supportTitle:'Support changes positioning',support:'Players can revive each other. A healing aura encourages moving closer to recover, at the risk of both being hit by a single attack.',

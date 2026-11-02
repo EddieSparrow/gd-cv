@@ -11,9 +11,9 @@ const { eyebrow, title } = Astro.props;
 const ru = Astro.currentLocale === 'ru';
 const profileImages = [swarmPhoto, heavyPhoto, mixedPhoto];
 const c = ru ? {
-  intro: 'Я спроектировал генератор новых встреч из существующих противников. Бюджет задаёт стоимость волны, а роли врагов и ограничения состава — характер угроз.',
-  profilesTitle: 'Три профиля — три характера забега',
-  profilesText: 'Каждый уровень получает один из трёх профилей. Он влияет на вероятность появления определённых противников и встреч на протяжении забега. Передышки и отдельные постановочные волны сохраняют свою функцию. На следующем уровне выбирается другой профиль.',
+  intro: 'Я спроектировал генератор новых встреч из существующих противников. Бюджет задаёт стоимость волны, а роли врагов и ограничения состава - характер угроз.',
+  profilesTitle: 'Три профиля - три характера забега',
+  profilesText: 'Каждая арена получает один из трёх профилей. Он влияет на вероятность появления определённых противников и встреч на протяжении забега. Передышки и отдельные постановочные волны сохраняют свою функцию. На следующей арене выбирается другой профиль.',
   profiles: [
     { name: 'Мелочь и призывы', text: 'Смещение состава в сторону лёгких врагов и встреч с призывателями.', media: 'Группа лёгких противников и призыватель на арене' },
     { name: 'Тяжёлые враги', text: 'Больше тяжёлых целей с ограничениями на их количество и разнообразным сопровождением.', media: 'Два громилы и два бронированных противника, расставленные отдельно' },
@@ -21,12 +21,10 @@ const c = ru ? {
   ],
   profileCaption: 'Постановочные примеры профилей на моделях игры.',
   budgetTitle: 'Почему одного бюджета недостаточно',
-  budgetText: 'Стоимость врагов я оценивал вручную по времени убийства, угрозе способностей и вниманию, которого они требуют. За единицу взял обычного Skeleton.',
+  budgetText: 'Стоимость врагов я оценивал вручную по времени убийства, угрозе способностей и вниманию, которого они требуют. За единицу взял обычного самого базового и слабого врага (Skeleton).',
   budgetProblem: 'Но одинаковый бюджет не гарантирует одинаково интересный бой. Один-два тяжёлых врага создают давление. Толпа таких же превращает встречу в затяжное добивание.',
-  budgetAlternatives: 'Я не стал повышать их стоимость или снижать HP. Первое не исключало неудачных комбинаций, второе меняло роль самих врагов.',
-  budgetLimits: 'Вместо этого ввёл жёсткие ограничения состава: максимум 2 SkeletonBig и 4 Armored на основную волну.',
-  budgetSolution: 'Освободившийся бюджет распределяется на врагов других боевых ролей. В некоторых встречах начиная с 14-й волны избыток может превратиться в одного SkeletonBigBoss с прикрытием.',
-  budgetValidation: 'Корректность генерации проверял массовыми прогонами планов, а качество встреч и темп — игровыми тестами.',
+  budgetSolution: 'Я ограничил количество тяжёлых врагов на волну, сохранив их стоимость и HP. Освободившийся бюджет направил на другие боевые роли: тяжёлые цели сохраняют свою функцию, но встреча не превращается в затяжное добивание.',
+  budgetValidation: 'Корректность генерации проверял массовыми прогонами планов, а качество встреч и темп - игровыми тестами.',
   flowLabel: 'Как собирается волна',
   steps: [
     { name: 'Бюджет', text: 'Сколько очков доступно волне' },
@@ -40,7 +38,7 @@ const c = ru ? {
 } : {
   intro: 'I designed a generator that creates new encounters from existing enemies. A budget sets wave cost, while enemy roles and composition limits shape the threats.',
   profilesTitle: 'Three profiles give runs a distinct character',
-  profilesText: 'Each level receives one of three profiles. It changes the likelihood of particular enemies and encounters throughout the run. Relief waves and specific authored encounters retain their purpose. The next level receives a different profile.',
+  profilesText: 'Each arena receives one of three profiles. It changes the likelihood of particular enemies and encounters throughout the run. Relief waves and specific authored encounters retain their purpose. The next arena receives a different profile.',
   profiles: [
     { name: 'Swarm & summons', text: 'Compositions lean towards light enemies and encounters with summoners.', media: 'A group of light enemies and a summoner in the arena' },
     { name: 'Heavy enemies', text: 'More heavy targets, with limits on their numbers and varied support.', media: 'Two brutes and two armored enemies standing apart' },
@@ -48,11 +46,9 @@ const c = ru ? {
   ],
   profileCaption: 'Staged profile examples using game models.',
   budgetTitle: 'Why a budget alone is not enough',
-  budgetText: 'I estimated enemy costs manually from time to kill, ability threat and the attention they demand. A regular Skeleton served as the one-point baseline.',
+  budgetText: 'I estimated enemy costs manually from time to kill, ability threat and the attention they demand. The most basic and weakest regular enemy (Skeleton) served as the one-point baseline.',
   budgetProblem: 'Equal budgets do not guarantee equally engaging fights. One or two heavy enemies create pressure; a crowd of them turns the encounter into a prolonged cleanup.',
-  budgetAlternatives: 'I chose not to raise their cost or reduce their HP. Higher costs did not rule out poor combinations, while lower HP would change the enemies’ role.',
-  budgetLimits: 'Instead, I introduced hard composition limits: at most 2 SkeletonBig and 4 Armored per main wave.',
-  budgetSolution: 'The freed budget goes to enemies in other combat roles. In some encounters from wave 14 onward, the excess can fund one SkeletonBigBoss with supporting enemies.',
+  budgetSolution: 'I capped the number of heavy enemies per wave while preserving their cost and HP. I redirected the freed budget to other combat roles: heavy targets retain their function without turning the encounter into a prolonged cleanup.',
   budgetValidation: 'I checked generation rules through batches of generated plans, and encounter quality and pacing through playtests.',
   flowLabel: 'How a wave is assembled',
   steps: [
@@ -75,7 +71,7 @@ const c = ru ? {
   </header>
 
   <section>
-    <div class="prose"><h6>{c.budgetTitle}</h6><p>{c.budgetText}</p><p>{c.budgetProblem}</p><p>{c.budgetAlternatives}</p><p><strong>{c.budgetLimits}</strong> {c.budgetSolution}</p><p>{c.budgetValidation}</p></div>
+    <div class="prose"><h6>{c.budgetTitle}</h6><p>{c.budgetText}</p><p>{c.budgetProblem}</p><p>{c.budgetSolution}</p><p>{c.budgetValidation}</p></div>
     <figure class="flow-figure">
       <figcaption class="eyebrow">{c.flowLabel}</figcaption>
       <ol class="flow">

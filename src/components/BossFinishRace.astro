@@ -6,37 +6,27 @@ const dps=snapshot.results.find(row=>row.rank===3)!.dps;
 const race=finishRace(dps.median);
 const format=(value:number,digits=0)=>value.toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:digits});
 const c=ru?{
-  detailsTitle:'Подробный расчёт окна добивания во второй фазе',
   title:'Как я оценивал требования второй фазы к урону и выживаемости?',
-  example:'Расчётный пример · уровень 3 · третий босс · базовое HP босса 50 000',
+  example:'Расчётный пример · арена 3 · третий босс · базовое HP босса 50 000',
   hp:'Здоровье босса в начале фазы',poison:'Отравление игрока',poisonValue:'2% максимального HP / 2 сек.',phase:'45% от полного здоровья босса',
   choose:'Урон билдов из лаборатории',presets:['P10','Медиана','P90'],
-  player:'Игрок',boss:'Rotfather',legendNote:'У каждого — % собственного максимального HP',
+  player:'Игрок',boss:'Rotfather',legendNote:'У каждого - % собственного максимального HP',
   finish:'Время на оставшееся HP босса',reserve:'Запас до истощения игрока',
-  unit:'с',initialStatus:'Босс повержен примерно за 99 секунд. У игрока остаётся 2% HP; до следующего, смертельного тика яда — около 1,3 секунды.',
+  unit:'с',initialStatus:'Босс повержен примерно за 99 секунд. У игрока остаётся 2% HP; до следующего, смертельного тика яда - около 1,3 секунды.',
   caption:'Модель показывает вторую фазу без лечения, щитов и других атак. Игрок входит с полным HP; DPS постоянный. Реальная выживаемость зависит от защитных механик и исполнения игрока.',
-  methodTitle:'Параметры и источник расчёта',
-  method:'Взята нижняя граница базового здоровья Rotfather: 50 000 HP. Множитель третьей позиции — ×18, третьего уровня — ×1,08. Итого 972 000 HP, из которых на пороге второй фазы остаётся 45% — 437 400. Это один срез настройки; базовое здоровье Rotfather в игре может достигать 80 000 HP.',
-  sample:'DPS взят из балансировочной лаборатории перед 50-й волной: 6 000 симулированных забегов, по 2 000 для критического, кровавого и ядовитого направлений, с равным весом направлений. Случайные предложения, стандартные базовые характеристики, без перков, сценарий наград директора «обычно». Текущий босс ещё не выдал награду. Урон измерен за 30 секунд по бессмертной цели.',
-  limits:'В модели нормализованное здоровье игрока теряет 2 процентных пункта раз в 2 секунды. Не моделируются округление урона для конкретного запаса HP, лечение, щит, сопротивления, входящие атаки, поедание саммонов, расход HP способностями и изменение DPS в ходе боя. Медиана DPS не является медианой фактического ТТК Rotfather.',
+  source:'DPS получен из 6 000 симулированных сборок перед боссом: по 2 000 для критического, кровавого и ядовитого направлений, со случайными предложениями и без перков. Для босса использована нижняя граница базового HP.',
 }: {
-  detailsTitle:'Detailed calculation: the second-phase finishing window',
   title:'How did I assess phase-two damage and survival requirements?',
-  example:'Analytical example · level 3 · third boss · base boss HP 50,000',
+  example:'Analytical example · arena 3 · third boss · base boss HP 50,000',
   hp:'Boss health at phase start',poison:'Player poison',poisonValue:'2% of max HP / 2 sec',phase:'45% of the boss’s maximum health',
   choose:'Build damage from the balance lab',presets:['P10','Median','P90'],
   player:'Player',boss:'Rotfather',legendNote:'Each line shows % of its own maximum HP',
   finish:'Time to deal the remaining boss HP',reserve:'Time margin before player depletion',
   unit:'s',initialStatus:'The boss falls in about 99 seconds. The player has 2% HP left, with about 1.3 seconds until the next, lethal poison tick.',
   caption:'The model shows phase two without healing, shields or other attacks. The player starts at full HP with constant DPS. Actual survival depends on defensive mechanics and player execution.',
-  methodTitle:'Parameters and calculation source',
-  method:'The example uses Rotfather’s lower base-health bound of 50,000 HP. The third-slot multiplier is ×18 and level 3 adds ×1.08, giving 972,000 HP. At the second-phase threshold, 45% remains: 437,400 HP. This is one tuning slice; Rotfather’s base health can reach 80,000 HP in the game.',
-  sample:'DPS comes from the balance lab before wave 50: 6,000 simulated runs, with 2,000 each for critical, blood and venom strategies, equally weighted. Random offers, standard base stats, no perks and the medium director-reward scenario are used. The current boss reward has not been received. Damage is measured for 30 seconds against an immortal target.',
-  limits:'Normalized player health loses 2 percentage points every 2 seconds. Damage rounding for a specific HP pool, healing, shields, resistance, incoming attacks, boss consumption of summons, ability HP costs and DPS changes during combat are excluded. Median DPS is not a measured median Rotfather TTK.',
+  source:'DPS comes from 6,000 simulated builds before the boss: 2,000 each for critical, blood and venom strategies, with random offers and no perks. The boss uses the lower bound of its base HP.',
 };
 ---
-<details class="race-details">
- <summary>{c.detailsTitle}</summary>
  <figure class="finish-race">
   <boss-finish-race data-ru={ru} data-low={dps.low} data-median={dps.median} data-high={dps.high}>
     <header><h6>{c.title}</h6><p class="example-label">{c.example}</p></header>
@@ -54,9 +44,8 @@ const c=ru?{
     </div>
   </boss-finish-race>
   <p class="lab-source"><a href="#balance-lab" data-case-link>{ru?'О лаборатории и проверке билдов →':'About the lab and build evaluation →'}</a></p>
-  <details class="race-method"><summary>{c.methodTitle}</summary><p>{c.method}</p><p>{c.sample}</p><p>{c.limits}</p></details>
+  <p class="race-source">{c.source}</p>
  </figure>
-</details>
 
 <script>
   import { finishRace, finishRaceSvg } from './bossFinishModel';
@@ -74,7 +63,7 @@ const c=ru?{
         this.querySelector('[data-kill-time]')!.textContent=`${fmt(race.killSeconds)} ${ru?'с':'s'}`;
         this.querySelector('[data-margin]')!.textContent=`${fmt(race.marginSeconds)} ${ru?'с':'s'}`;
         this.querySelector('[data-race-status]')!.textContent=race.won
-          ?ru?`Босс повержен за ${fmt(race.killSeconds)} с. У игрока остаётся ${fmt(race.playerHp)}% HP; запас до истощения — ${fmt(race.marginSeconds)} с.`:`The boss falls in ${fmt(race.killSeconds)} s. The player has ${fmt(race.playerHp)}% HP left and a ${fmt(race.marginSeconds)} s margin before depletion.`
+          ?ru?`Босс повержен за ${fmt(race.killSeconds)} с. У игрока остаётся ${fmt(race.playerHp)}% HP; запас до истощения - ${fmt(race.marginSeconds)} с.`:`The boss falls in ${fmt(race.killSeconds)} s. The player has ${fmt(race.playerHp)}% HP left and a ${fmt(race.marginSeconds)} s margin before depletion.`
           :ru?`Через 100 с здоровье игрока исчерпано. У босса остаётся ${fmt(race.bossHp)}% максимального HP: этого урона недостаточно для добивания.`:`The player’s health is depleted after 100 s. The boss retains ${fmt(race.bossHp)}% of its maximum HP: this damage is not enough to finish.`;
       };
       buttons.forEach(button=>button.addEventListener('click',()=>{dps=Number(button.dataset.dps);buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));draw();},{signal:abort.signal}));
@@ -87,9 +76,6 @@ const c=ru?{
 </script>
 
 <style>
-  .race-details { margin-top:var(--space-4);border-top:1px solid var(--color-border);padding-top:var(--space-4); }
-  .race-details>summary { cursor:pointer;font-size:var(--font-size-description);color:var(--color-text); }
-  .race-details>summary::marker { color:var(--color-text-muted); }
   .lab-source { margin:var(--space-3) 0;font-size:var(--font-size-caption); }
   .finish-race { --race-player:var(--color-accent);--race-boss:light-dark(#a34c28,#edb17e);margin:var(--space-6) 0 0; }
   boss-finish-race { display:block;padding:var(--space-6);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-medium); }
@@ -125,8 +111,6 @@ const c=ru?{
   .race-numbers { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4); }
   .race-outcome { border-top:1px solid var(--color-border);padding-top:var(--space-4); }
   .race-outcome > p { margin:var(--space-4) 0 0;font-size:var(--font-size-description); }
-  .race-assumptions,.race-method { max-width:var(--prose-width);margin-top:var(--space-3);color:var(--color-text-muted);font-size:var(--font-size-caption); }
-  .race-method summary { cursor:pointer;color:var(--color-text); }
-  .race-method p { margin:var(--space-3) 0 0; }
+  .race-assumptions,.race-source { max-width:var(--prose-width);margin-top:var(--space-3);color:var(--color-text-muted);font-size:var(--font-size-caption); }
   @media(max-width:600px){boss-finish-race{padding:var(--space-4)}.race-parameters,.race-numbers{grid-template-columns:1fr}button{min-height:44px}}
 </style>

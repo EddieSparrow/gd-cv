@@ -16,7 +16,7 @@ const c = ru ? {
   scope:'Упрощённая демонстрация состава всей волны, не одновременно активных врагов. Сложность боя здесь не рассчитывается.',
   modelTitle:'Что показывает этот пример',
   model:'Учебная модель встречи «Громилы с прикрытием». Цены, распределение очков между ролями, смещения профилей и стандартные лимиты взяты из генератора игры. Выбор состава адаптирован для этого примера; лимиты применяются к одной и той же закупке.',
-  exclusions:'Здесь нет элит, призывов, открытия врагов по волнам, расписания спауна, скейлинга характеристик и директора. Числа в таблице — вся волна, а не одновременно активные враги. Это демонстрация состава, а не расчёт сложности боя.',
+  exclusions:'Здесь нет элит, призывов, открытия врагов по волнам, расписания спауна, скейлинга характеристик и директора. Числа в таблице - вся волна, а не одновременно активные враги. Это демонстрация состава, а не расчёт сложности боя.',
 } : {
   label:'Try it yourself',title:'Turn a wave budget into an enemy composition',
   intro:'Change the budget or profile. Compare the same purchase before and after caps: excess heavy targets are replaced by support at the same point cost.',
@@ -72,7 +72,7 @@ const count = (values: number[]) => values.reduce((a,b)=>a+b,0);
             <td>{enemy.price}</td>
             <td><span data-before>{initial.before[i]}</span><small data-before-points>{initial.before[i]*enemy.price} {c.points}</small></td>
             <td><span data-after>{initial.after[i]}</span><small data-after-points>{initial.after[i]*enemy.price} {c.points}</small></td>
-            <td class="delta" data-delta data-direction={Math.sign(difference)}>{difference>0?`+${difference}`:difference||'—'}</td>
+            <td class="delta" data-delta data-direction={Math.sign(difference)}>{difference>0?`+${difference}`:difference||'-'}</td>
           </tr>;
         })}</tbody>
         <tfoot><tr><th scope="row">{c.total}</th><td></td><td><span data-total-before>{count(initial.before)}</span><small data-total-before-points>96 {c.points}</small></td><td><span data-total-after>{count(initial.after)}</span><small data-total-after-points>96 {c.points}</small></td><td data-total-delta>{count(initial.after)-count(initial.before)>0?'+':''}{count(initial.after)-count(initial.before)}</td></tr></tfoot>
@@ -118,11 +118,11 @@ const count = (values: number[]) => values.reduce((a,b)=>a+b,0);
         const put=(selector:string,value:number|string)=>{row.querySelector<HTMLElement>(selector)!.textContent=String(value);};
         row.dataset.changed=String(change!==0);put('[data-before]',before);put('[data-after]',after);
         put('[data-before-points]',`${before*enemies[i].price} ${points}`);put('[data-after-points]',`${after*enemies[i].price} ${points}`);
-        put('[data-delta]',change>0?`+${change}`:change||'—');row.querySelector<HTMLElement>('[data-delta]')!.dataset.direction=String(Math.sign(change));
+        put('[data-delta]',change>0?`+${change}`:change||'-');row.querySelector<HTMLElement>('[data-delta]')!.dataset.direction=String(Math.sign(change));
       });
       this.put('[data-total-before]',beforeCount);this.put('[data-total-after]',afterCount);
       this.put('[data-total-before-points]',`${result.budget} ${points}`);this.put('[data-total-after-points]',`${result.budget} ${points}`);
-      this.put('[data-total-delta]',delta>0?`+${delta}`:delta||'—');
+      this.put('[data-total-delta]',delta>0?`+${delta}`:delta||'-');
       this.put('[data-status]',result.rerouted?this.dataset.statusTemplate!.replace('{points}',String(result.rerouted)):this.dataset.noChange!);
     }
   }
@@ -130,7 +130,7 @@ const count = (values: number[]) => values.reduce((a,b)=>a+b,0);
 </script>
 
 <style>
-  .scope-note{margin:var(--space-3) 0;max-width:var(--prose-width);font-size:var(--font-size-caption);color:var(--color-text-muted)}
+  .scope-note{margin:0;padding:var(--space-4) var(--space-6);max-width:calc(var(--prose-width) + 3rem);font-size:var(--font-size-caption);color:var(--color-text-muted)}
   .budget-figure { margin: var(--space-6) 0 0; }
   wave-budget-explorer { display: block; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-medium); background: var(--color-surface); overflow: hidden; }
   .explorer-heading { padding: var(--space-6) var(--space-6) 0; }
@@ -182,5 +182,5 @@ const count = (values: number[]) => values.reduce((a,b)=>a+b,0);
   .model-note p { margin-top: var(--space-3); max-width: var(--prose-width); }
   .no-js { padding: var(--space-4) var(--space-6); }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media(max-width:600px){ .controls { grid-template-columns: 1fr; gap: var(--space-4); } .metrics { gap: var(--space-2); } .metrics strong { font-size: 1rem; } .explorer-heading,.explorer-footer,.model-note { padding-inline: var(--space-4); } .controls,.metrics { padding: var(--space-4); } .limits { margin-inline: var(--space-4); } .metrics > div > span { font-size: .75rem; } }
+  @media(max-width:600px){ .controls { grid-template-columns: 1fr; gap: var(--space-4); } .metrics { gap: var(--space-2); } .metrics strong { font-size: 1rem; } .explorer-heading,.explorer-footer,.model-note,.scope-note { padding-inline: var(--space-4); } .controls,.metrics { padding: var(--space-4); } .limits { margin-inline: var(--space-4); } .metrics > div > span { font-size: .75rem; } }
 </style>

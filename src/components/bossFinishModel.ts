@@ -29,7 +29,7 @@ export function finishRaceSvg(race:FinishRace,width:number,ru:boolean):string {
   const bossPath=`M${x(0)} ${y(45)} L${x(race.endSeconds)} ${y(race.bossHp)}`;
   const finalStart=Math.max(0,race.endSeconds-20);
   const eventLabel=race.won?(ru?'Босс повержен':'Boss defeated'):(ru?'Здоровье исчерпано':'Health depleted');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${ru?'Расчёт второй фазы: здоровье игрока снижается от яда, здоровье босса — от постоянного DPS.':'Analytical second-phase model: poison reduces player health and constant DPS reduces boss health.'}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${ru?'Расчёт второй фазы: здоровье игрока снижается от яда, здоровье босса - от постоянного DPS.':'Analytical second-phase model: poison reduces player health and constant DPS reduces boss health.'}">
     <title>${ru?'Гонка за добивание':'A race to finish the boss'}</title>
     <rect x="${x(finalStart)}" y="${top}" width="${x(race.endSeconds)-x(finalStart)}" height="${height-bottom-top}" class="finish-window"/>
     ${[0,25,50,75,100].map(hp=>`<line x1="${left}" x2="${width-right}" y1="${y(hp)}" y2="${y(hp)}" class="grid-line"/>${text(left-10,y(hp)+4,`${hp}%`,'end')}`).join('')}

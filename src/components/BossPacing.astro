@@ -3,26 +3,28 @@ import BossFinishRace from '@/components/BossFinishRace.astro';
 import BossBalanceMethod from '@/components/BossBalanceMethod.astro';
 const ru=Astro.currentLocale==='ru';
 const c=ru?{
- title:'Rotfather: знакомые правила в неудобном сочетании',
- goal:'Задача — изменить привычный подход к бою',
- goalText:'К этому острову игрок уже освоил базовые механики. Я хотел изменить привычный подход: медленный босс, яд и постоянно возвращающиеся саммоны должны были создавать давление и побуждать экспериментировать с тактикой и билдом.',
- conflict:'Тактический конфликт — безопасного универсального ответа нет',
- conflictText:'Держаться подальше от захвата мешают саммоны: они перекрывают прямую стрельбу, а при уничтожении взрываются ядом. При этом их устранение лишает босса возможности съесть их и восстановить здоровье.',
+ title:'Тактика против босса на примере Rotfather',
+ development:'Как я дорабатывал и балансировал Rotfather',
+ goal:'Замысел боя',
+ readability:'Читаемость угроз',
+ goalText:'Босс Rotfather расположен на четвёртой арене. К этой арене игрок уже освоил базовые механики. Я хотел изменить привычный подход: медленный босс, яд и постоянно возвращающиеся саммоны должны были создавать давление и побуждать экспериментировать с тактикой и билдом. То есть босс проводил Build Check.',
+ conflictText:'Игрок не выбирает цель напрямую, поэтому доступ к боссу приходится создавать движением. Ядовитые прислужники перекрывают стрельбу; их уничтожение открывает линию огня и лишает босса лечения, но вызывает опасные взрывы. При этом сближение с самим боссом грозит захватом.',
  build:'Даже удобное улучшение может потребовать пересмотра привычек. Автоатака в движении позволяет стрелять во время отступления, но способна уничтожить саммона в неудачный момент.',
- diagram:'Один состав — несколько взаимосвязанных угроз',
+ diagram:'Один состав - несколько взаимосвязанных угроз',
  alt:'Игрок, саммоны между ним и Rotfather. Саммоны перекрывают прямую стрельбу. Их уничтожение вызывает ядовитые взрывы, но лишает босса источника лечения. Сближение с боссом опасно захватом.',
- player:'Игрок',summons:'Саммоны',boss:'Rotfather',shot:'Стрельба перекрыта',grab:'Вблизи — захват',
+ player:'Игрок',summons:'Саммоны',boss:'Rotfather',shot:'Стрельба перекрыта',grab:'Вблизи - захват',
  choices:[{title:'Оставить саммонов',text:'Помеха для стрельбы и источник лечения босса.'},{title:'Уничтожить саммонов',text:'Ядовитые взрывы требуют учитывать момент и позицию.'}],
  note:'Схема взаимодействий; позиции и количество саммонов условны.',
  iterationTitle:'Как я сделал медленного босса опасным',
  readabilityText:'Игрок уже встречал похожих ядовитых врагов. Я использовал знакомое поведение, анимации и визуальный язык без дополнительных телеграфов; новым усложнением стало воскрешение саммонов.',
  iteration:'Первые тесты показали, что босс почти не мог схватить игрока. Я добавил ускорение при сближении, настроив скорость и дистанции под размеры арены и мобильного экрана.',
 }: {
- title:'Rotfather: familiar rules in an uncomfortable combination',
- goal:'The goal: change the player’s usual approach',
- goalText:'By this island, the player has learned the basic mechanics. I wanted to change their usual approach: a slow boss, poison and repeatedly returning summons were intended to create pressure and encourage experimentation with tactics and builds.',
- conflict:'A tactical conflict with no universally safe answer',
- conflictText:'Summons complicate keeping clear of the grab: they block direct shots and explode with poison when destroyed. Killing them also denies the boss a chance to eat them and recover health.',
+ title:'Boss tactics: Rotfather as an example',
+ development:'How I iterated on and balanced Rotfather',
+ goal:'Fight design intent',
+ readability:'Reading the threats',
+ goalText:'Rotfather appears in the fourth arena. By this point, the player has learned the basic mechanics. I wanted to change their usual approach: a slow boss, poison and repeatedly returning summons were intended to create pressure and encourage experimentation with tactics and builds. In other words, the boss served as a build check.',
+ conflictText:'The player cannot select targets directly, so movement is needed to open a shot at the boss. Poisonous minions block shots; killing them opens the line of fire and denies the boss healing, but triggers dangerous explosions. Moving close to the boss risks a grab.',
  build:'Even a convenient upgrade can require a change in habits. Attacking while moving allows shots during retreat, but can kill a summon at the wrong moment.',
  diagram:'One formation, several connected threats',
  alt:'The player faces Rotfather with summons between them. Summons block direct shots. Destroying them causes poison explosions but removes a source of boss healing. Moving close to the boss risks a grab.',
@@ -36,9 +38,8 @@ const c=ru?{
 ---
 <section class="case-wide boss-pacing" id={`boss-pacing-${ru?'ru':'en'}`} aria-labelledby={`boss-pacing-title-${ru?'ru':'en'}`}>
  <h4 id={`boss-pacing-title-${ru?'ru':'en'}`}>{c.title}</h4>
- <section class="case-part"><h5>{c.goal}</h5><p>{c.goalText}</p></section>
- <section class="case-part">
-  <h5>{c.conflict}</h5><p>{c.conflictText}</p><p>{c.build}</p><p>{c.readabilityText}</p>
+ <div class="tactical-example">
+  <p>{c.conflictText}</p>
   <figure class="conflict-diagram">
    <figcaption>{c.diagram}</figcaption>
    <svg viewBox="0 0 800 300" role="img" aria-label={c.alt}>
@@ -53,16 +54,29 @@ const c=ru?{
    <div class="choices">{c.choices.map(choice=><div><strong>{choice.title}</strong><p>{choice.text}</p></div>)}</div>
    <p class="diagram-note">{c.note}</p>
   </figure>
- </section>
- <section class="case-part"><h5>{c.iterationTitle}</h5><aside>{c.iteration}</aside></section>
- <section class="case-part balance-case"><BossBalanceMethod /><BossFinishRace /></section>
+  <p>{c.build}</p>
+ </div>
+ <details class="boss-development">
+  <summary>{c.development}</summary>
+  <div class="development-content">
+   <section class="case-part"><h5>{c.goal}</h5><p>{c.goalText}</p></section>
+   <section class="case-part"><h5>{c.readability}</h5><p>{c.readabilityText}</p></section>
+   <section class="case-part"><h5>{c.iterationTitle}</h5><aside>{c.iteration}</aside></section>
+   <div class="balance-case"><BossBalanceMethod /><BossFinishRace /></div>
+  </div>
+ </details>
 </section>
 <style>
  .boss-pacing{display:grid;gap:var(--space-8);padding-top:var(--space-4);margin-top:var(--space-8)!important;border-top:1px solid var(--color-border);padding-top:var(--space-8);scroll-margin-top:var(--space-6)}
  h4{margin:0;font-size:clamp(1.5rem,1.125rem + 1vw,2rem);line-height:1.4}
  h5{margin:0;font-size:clamp(1.25rem,1rem + .5vw,1.5rem);line-height:1.4}
  .case-part{border-top:1px solid var(--color-border);padding-top:var(--space-6)}
- .case-part>p,aside{max-width:var(--prose-width)}
+ .case-part>p,.tactical-example>p,aside{max-width:var(--prose-width)}
+ .tactical-example>p:first-child{margin-top:0}
+ .boss-development{border:1px solid var(--color-border);border-radius:var(--radius-medium);padding:var(--space-4)}
+ .boss-development>summary{cursor:pointer;color:var(--color-accent);font-size:var(--font-size-description)}
+ .development-content{display:grid;gap:var(--space-6);padding-top:var(--space-6)}
+ .development-content>.case-part:first-child{border-top:0;padding-top:0}
  p{margin:var(--space-3) 0 0;color:var(--color-text-muted);font-size:var(--font-size-description)}
  aside{margin-top:var(--space-4);padding:var(--space-4);border-left:3px solid var(--color-accent);background:var(--color-surface);font-size:var(--font-size-description)}
  .conflict-diagram{margin:var(--space-6) 0 0;padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-medium);background:var(--color-surface)}

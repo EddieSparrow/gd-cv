@@ -10,7 +10,7 @@ function rateCell(rate:number,ru:boolean,changed:boolean){
  return `<td><strong>${fmt(rate*100,ru,1)}%</strong><div class="rate-track" aria-hidden="true"><span class="${changed?'new-rate':'old-rate'}" style="width:${rate*100}%"></span></div></td>`;
 }
 function dpsCell(value:{low:number;median:number;high:number},ru:boolean){
- return `<td><strong>${fmt(value.median,ru)}</strong><small>${fmt(value.low,ru)}–${fmt(value.high,ru)}</small></td>`;
+ return `<td><strong>${fmt(value.median,ru)}</strong><small>${fmt(value.low,ru)}-${fmt(value.high,ru)}</small></td>`;
 }
 export function renderResults(result:Comparison,original:EditableRarity,ru:boolean):string {
  const before=ru?'Исходный вариант':'Baseline';const after=ru?'После изменения':'After the edit';
@@ -21,7 +21,7 @@ export function renderResults(result:Comparison,original:EditableRarity,ru:boole
   const combination=blood?'Bloodletting + Steel Heart':'Venom Drip + Virulence';
   return `<tr class="group ${row.id}"><th colspan="3"><span class="build-dot" aria-hidden="true"></span>${title}${blood?'':`<small>${ru?'Проверка влияния на другое направление':'Checking the effect on another strategy'}</small>`}</th></tr>
    <tr><th scope="row">${ru?'Собрана ключевая комбинация':'Key combination acquired'}<span>${combination}</span></th>${rateCell(base.goalRate,ru,false)}${rateCell(row.goalRate,ru,true)}</tr>
-   <tr><th scope="row">${ru?'Нанесённый DPS':'Damage dealt per second'}<span>${ru?'Медиана · диапазон P10–P90':'Median · P10–P90 range'}</span></th>${dpsCell(base.dps[scenario],ru)}${dpsCell(row.dps[scenario],ru)}</tr>`;
+   <tr><th scope="row">${ru?'Нанесённый DPS':'Damage dealt per second'}<span>${ru?'Медиана · диапазон P10-P90':'Median · P10-P90 range'}</span></th>${dpsCell(base.dps[scenario],ru)}${dpsCell(row.dps[scenario],ru)}</tr>`;
  }).join('')}</tbody></table>`;
 }
 export function renderInsight(result:Comparison,original:EditableRarity,ru:boolean):string {

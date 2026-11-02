@@ -1,0 +1,16 @@
+---
+const ru = Astro.currentLocale === 'ru';
+// The full draft remains in DungeonCombatDesign.astro for future revision.
+---
+<section id="dungeon-combat" class="coop-experience">
+  <h3>{ru ? 'Дополнительный опыт - Кооперативный босс-рейд' : 'Additional experience - Co-op Boss Raid'}</h3>
+  <p>{ru
+    ? 'Работал над кооперативным режимом для двух игроков: проектировал боссов и механики, требующие взаимодействия между напарниками, адаптировал прогрессию под последовательность боссов и настраивал камеру для совместного боя на мобильном экране.'
+    : 'Worked on a co-op mode for two players: designed bosses and mechanics requiring cooperation between partners, adapted progression to a sequence of bosses, and tuned the camera for co-op combat on a mobile screen.'}</p>
+</section>
+
+<style>
+  .coop-experience { border-top: 1px solid var(--color-border); padding-block: var(--space-6); scroll-margin-top: var(--space-6); }
+  h3 { margin: 0; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.35; letter-spacing: -0.015em; }
+  p { max-width: var(--prose-width); margin: var(--space-3) 0 0; color: var(--color-text-muted); font-size: var(--font-size-description); }
+</style>

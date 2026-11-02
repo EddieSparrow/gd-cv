@@ -11,12 +11,12 @@ const content = locale === 'ru'
       goals: [
         {
           paragraphs: [
-            'Игроки проходили сюжетные острова быстрее, чем мы успевали создавать новые. На ранние острова почти не возвращались, зато последний доступный перепроходили снова и снова.',
-            'Можно было разнообразить старые арены, но они строились вокруг сюжетной прогрессии и постепенного обучения. Небольшие изменения быстро наскучат, радикальные — нарушат их идентичность.',
+            'Игроки проходили сюжетные арены быстрее, чем мы успевали создавать новые. На ранние арены почти не возвращались, зато последнюю доступную перепроходили снова и снова.',
+            'Можно было разнообразить старые арены, но они строились вокруг сюжетной прогрессии и постепенного обучения. Небольшие изменения быстро наскучат, радикальные - нарушат их идентичность.',
           ],
           direction: {
-            label: 'Моё решение — Бесконечный остров',
-            text: 'Отдельный режим, где после каждой победы генерируется новый уровень: новые сочетания врагов и боссов, смена арены, растущая сложность и новые награды. Игроку больше не нужно возвращаться назад, чтобы продолжать играть.',
+            label: 'Моё решение - Бесконечная арена',
+            text: 'Отдельный режим, где после каждой победы генерируется следующая арена: новые сочетания врагов и боссов, смена окружения, растущая сложность и новые награды. Каждая арена состоит из 25 или 50 волн с боссами. Игроку больше не нужно возвращаться назад, чтобы продолжать играть.',
           },
         },
         {
@@ -29,21 +29,21 @@ const content = locale === 'ru'
       decisions: [
         { eyebrow: '01 / Генерация боёв', title: 'Управляемая генерация боёв' },
         { eyebrow: '02 / Темп забега', title: 'Темп и драматургия забега' },
-        { eyebrow: '03 / Прогрессия', title: 'Прогрессия между уровнями' },
+        { eyebrow: '03 / Прогрессия', title: 'Прогрессия между аренами' },
         { eyebrow: '04 / Боссы', title: 'Адаптация боссов под новый контекст' },
       ],
-      validation: [{ eyebrow: 'Проверка', title: 'Проверка и итерации', paragraphs: ['Для проверки отдельных встреч я использовал тестовые сцены, а для проверки правил — прогоны множества вариантов генерации. Они помогали выявлять нарушения бюджетов, ограничений состава и правил против повторов.', 'Сгенерированный план сохраняется: после поражения игрок возвращается к той же конфигурации боя. Это также позволяло повторно проверять конкретные проблемные встречи и сравнивать изменения в одинаковых условиях.'] }],
+      validation: [{ eyebrow: 'Проверка', title: 'Проверка и итерации', paragraphs: ['Для проверки отдельных встреч я использовал тестовые сцены, а для проверки правил - прогоны множества вариантов генерации. Они помогали выявлять нарушения бюджетов, ограничений состава и правил против повторов.', 'Сгенерированный план сохраняется: после поражения игрок возвращается к той же конфигурации боя. Это также позволяло повторно проверять конкретные проблемные встречи и сравнивать изменения в одинаковых условиях.'] }],
     }
   : {
       goals: [
         {
           paragraphs: [
-            'Players completed story islands faster than we could create new ones. They rarely returned to earlier islands, but replayed the latest available one over and over.',
+            'Players completed story arenas faster than we could create new ones. They rarely returned to earlier arenas, but replayed the latest available one over and over.',
             'We could have added variety to existing arenas, but they were built around story progression and gradual learning. Small changes would quickly become repetitive; radical ones would disrupt their identity.',
           ],
           direction: {
-            label: 'My solution — Infinite Island',
-            text: 'A separate mode that generates a new level after each victory: new combinations of enemies and bosses, a change of arena, increasing difficulty and new rewards. Players no longer need to go back to keep playing.',
+            label: 'My solution - Endless Arena',
+            text: 'A separate mode that generates the next arena after each victory: new combinations of enemies and bosses, a change of environment, increasing difficulty and new rewards. Each arena consists of 25 or 50 waves, including boss encounters. Players no longer need to go back to keep playing.',
           },
         },
         {
@@ -56,7 +56,7 @@ const content = locale === 'ru'
       decisions: [
         { eyebrow: '01 / Encounter Generation', title: 'Controlled Encounter Generation' },
         { eyebrow: '02 / Run Pacing', title: 'Run Pacing & Dramatic Flow' },
-        { eyebrow: '03 / Progression', title: 'Progression Between Levels' },
+        { eyebrow: '03 / Progression', title: 'Progression Between Arenas' },
         { eyebrow: '04 / Bosses', title: 'Adapting Bosses to a New Context' },
       ],
       validation: [{ eyebrow: 'Testing', title: 'Testing & Iteration', paragraphs: ['I used test scenes to review individual encounters and batches of generated plans to check the rules. These checks helped identify violations of budgets, composition limits and repetition constraints.', 'The generated plan is saved, so a retry uses the same combat configuration. This also let me reproduce problematic encounters and compare changes under the same conditions.'] }],

@@ -18,7 +18,7 @@ const english = [
   ['Climax', 'The first boss encounter is an intended peak in tension.'],
   ['Feeling stronger', 'The boss grants an enhanced bonus. The following wave remains dense and dangerous, but gives the player a chance to feel stronger by using the new upgrade against many enemies.'],
   ['A shift in attention', 'A mixed encounter also opens access to additional elite enemies.'],
-  ['Relief and recovery', 'A scheduled breather remains protected from the level profile.'],
+  ['Relief and recovery', 'A scheduled breather remains protected from the arena profile.'],
   ['Back into combat', 'A mixed encounter follows another step up in enemy stats.'],
   ['Maintaining momentum', 'Mixed encounters continue as the budget grows.'],
   ['A local peak', 'A dangerous encounter precedes the next breather.'],

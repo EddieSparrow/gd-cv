@@ -1,0 +1,68 @@
+---
+const ru = Astro.currentLocale === 'ru';
+const items = ru ? [
+  { title: 'Боевые системы', text: 'Проектировал противников, боссов, способности, боевые взаимодействия и развитие билдов.' },
+  { title: 'Бесконечная арена', text: 'Полностью отвечал за режим: от концепции до реализации, тестирования и балансировки.' },
+  { title: 'Первый опыт игрока', text: 'Выстраивал встречи и кривую сложности первой арены.' },
+  { title: 'Кооперативный бой', text: 'Проектировал торговца, камеру и взаимодействия внутри данжа.' },
+  { title: 'Лаборатория баланса', text: 'Создал инструмент для проверки силы и доступности билдов на данных и формулах игры.' },
+] : [
+  { title: 'Combat systems', text: 'Designed enemies, bosses, abilities, combat interactions and build progression.' },
+  { title: 'Endless Arena', text: 'Owned the entire mode, from concept through implementation, testing and balancing.' },
+  { title: 'First-time player experience', text: 'Designed the first arena’s encounters and difficulty curve.' },
+  { title: 'Co-op combat', text: 'Designed the merchant, camera and interactions within dungeon combat.' },
+  { title: 'Balance lab', text: 'Built a tool to evaluate build power and availability using game data and formulas.' },
+];
+const icons = [
+  '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  '<path d="M12 12C9 6 3 6 3 12s6 6 9 0 9-6 9 0-6 6-9 0Z"/>',
+  '<path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
+  '<circle cx="8" cy="8" r="3"/><path d="M2 21v-2a6 6 0 0 1 12 0v2m2-16a3 3 0 0 1 0 6m2 4a6 6 0 0 1 4 6"/>',
+  '<path d="M9 3h6m-5 0v6l-6 10a1.3 1.3 0 0 0 1 2h14a1.3 1.3 0 0 0 1-2L14 9V3M8 14h8"/>',
+];
+---
+<section class="case-wide contribution" aria-labelledby="contribution-title">
+  <h2 id="contribution-title">{ru ? 'Мой вклад' : 'My contribution'}</h2>
+  <dl>
+    {items.map((item, index) => <div class:list={['contribution-item', {'mode-ownership': index === 1}]}>
+      <dt><span class="item-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" set:html={icons[index]} /></span><span>{item.title}</span></dt>
+      <dd>{item.text}</dd>
+    </div>)}
+  </dl>
+</section>
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('a[data-case-link]').forEach(link => link.addEventListener('click', () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }));
+</script>
+<style>
+  .contribution { grid-column: 1 / -1; }
+  h2 { margin: 0 0 var(--space-4); font-size: clamp(1.375rem, 1.15rem + .6vw, 1.75rem); letter-spacing: -.02em; }
+  dl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+  .contribution-item {
+    grid-column: span 2;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+    border-radius: .875rem;
+    background: var(--color-surface);
+  }
+  .contribution-item:nth-child(-n+2) { grid-column: span 3; }
+  .mode-ownership {
+    border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)), var(--color-surface));
+  }
+  dt { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); font-size: var(--font-size-description); font-weight: var(--font-weight-semibold); line-height: 1.4; }
+  .item-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 2.125rem; height: 2.125rem; border-radius: .625rem; color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 9%, transparent); }
+  dd { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-description); line-height: 1.65; }
+  @media(max-width:700px) {
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contribution-item, .contribution-item:nth-child(-n+2) { grid-column: auto; }
+    .contribution-item:last-child { grid-column: 1 / -1; }
+  }
+  @media(max-width:440px) {
+    dl { grid-template-columns: 1fr; }
+    .contribution-item:last-child { grid-column: auto; }
+  }
+</style>

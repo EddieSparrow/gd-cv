@@ -4,10 +4,10 @@ interface Props { eyebrow: string; title: string }
 const { eyebrow, title }=Astro.props;
 const ru=Astro.currentLocale==='ru';
 const c=ru?{
-  intro:'Знакомые боссы должны были работать на разных этапах забега, когда возможности билда и готовность игрока уже отличаются. Я адаптировал боссов из общего пула под три роли: базовая проверка движения, проверка исполнения и бой, требующий осознанного подхода.',
+  intro:'Я адаптировал боссов из общего пула под три роли:',
   rolesTitle:'Какие требования предъявляет каждый босс?',
   roles:[
-    {rank:'Первый босс',title:'Двигаться',text:'Низкие требования к специальной тактике и точности исполнения. Основная задача — реагировать на угрозы и продолжать движение.'},
+    {rank:'Первый босс',title:'Двигаться',text:'Низкие требования к специальной тактике и точности исполнения. Основная задача - реагировать на угрозы и продолжать движение.'},
     {rank:'Второй босс',title:'Исполнять',text:'Выше требования к уклонению и позиционированию. Успех сильнее зависит от качества исполнения; специальная тактика требуется реже.'},
     {rank:'Третий босс',title:'Выбирать подход',text:'Механики чаще требуют тактического решения. Цена ошибки значительно выше, а победа должна оставаться достижимой.'},
   ],
@@ -15,13 +15,13 @@ const c=ru?{
   exampleTitle:'Как меняется знакомый босс? Пример Rotfather',
   common:'Основа босса сохраняется, а новые механики последовательно усложняют движение: от соблюдения дистанции до планирования пути отхода.',
   versions:[
-    {rank:'Босс 1',title:'Соблюдать дистанцию',mechanics:'Медленный босс без ротмассов и ядовитого потока.',intent:'Отступать от захвата: свободное пространство позволяет поддерживать дистанцию.'},
-    {rank:'Босс 2',title:'Выбирать обход',mechanics:'Ротмассы мешают стрельбе и взрываются ядом при гибели. При ≤50% HP босс может поедать их для лечения.',intent:'Выбрать обход и момент убийства саммонов: очистить путь, избегая ядовитых взрывов.'},
+    {rank:'Босс 1',title:'Соблюдать дистанцию',mechanics:'Медленный босс без ядовитых прислужников и ядовитого потока.',intent:'Отойти, остановиться, выстрелить - повторять весь бой, сохраняя дистанцию от захвата.'},
+    {rank:'Босс 2',title:'Выбирать обход',mechanics:'Ядовитые прислужники мешают стрельбе и взрываются ядом при гибели. При ≤50% HP босс может поедать их для лечения.',intent:'Выбрать обход и момент убийства саммонов: очистить путь, избегая ядовитых взрывов.'},
     {rank:'Босс 3',title:'Зайти за спину',mechanics:'К тем же саммонам добавляется ядовитый поток. Положение босса меняет доступные пути отхода.',intent:'Во время потока пройти между саммонами и зайти за спину босса, сохраняя дистанцию от захвата.'},
   ],
   intent:'Решение игрока',
 }: {
-  intro:'Familiar bosses needed to work at different points in a run, as the player’s build and readiness evolved. I adapted bosses from the shared pool to three roles: a basic movement check, an execution check and a fight that calls for a deliberate approach.',
+  intro:'I adapted bosses from the shared pool to three roles:',
   rolesTitle:'What does each boss ask of the player?',
   roles:[
     {rank:'First boss',title:'Keep moving',text:'Low demands on specialized tactics and precise execution. The main task is to react to threats and keep moving.'},
@@ -32,8 +32,8 @@ const c=ru?{
   exampleTitle:'How does a familiar boss change? Rotfather',
   common:'The boss retains its core identity while added mechanics progressively change movement demands, from keeping distance to planning an escape route.',
   versions:[
-    {rank:'Boss 1',title:'Keep your distance',mechanics:'A slow boss without rotmasses or a poison stream.',intent:'Retreat from the grab: open space allows the player to keep their distance.'},
-    {rank:'Boss 2',title:'Choose a route',mechanics:'Rotmasses obstruct shots and explode with poison on death. At ≤50% HP, the boss can consume them to heal.',intent:'Choose a route and when to kill summons: clear the way while avoiding poison explosions.'},
+    {rank:'Boss 1',title:'Keep your distance',mechanics:'A slow boss without poisonous minions or a poison stream.',intent:'Retreat, stop and shoot - repeat throughout the fight while staying outside grab range.'},
+    {rank:'Boss 2',title:'Choose a route',mechanics:'Poisonous minions obstruct shots and explode with poison on death. At ≤50% HP, the boss can consume them to heal.',intent:'Choose a route and when to kill summons: clear the way while avoiding poison explosions.'},
     {rank:'Boss 3',title:'Move behind the boss',mechanics:'A poison stream joins the same summons. The boss’s position changes the available escape routes.',intent:'While the stream is active, pass between the summons and move behind the boss, keeping clear of the grab.'},
   ],
   intent:'Player decision',

@@ -1,5 +1,5 @@
 ---
-import ProjectHighlights from '@/components/ProjectHighlights.astro';
+import ProjectContribution from '@/components/ProjectContribution.astro';
 import CaseLayout from '@/layouts/CaseLayout.astro';
 import type { Project } from '@/data/projects';
 
@@ -12,7 +12,7 @@ const locale = Astro.currentLocale === 'ru' ? 'ru' : 'en';
 const copy = project.copy[locale];
 ---
 
-<CaseLayout title={`${project.title} — ${locale === 'ru' ? 'Эдуард Воробьев' : 'Eduard Vorobev'}`} description={`${copy.genre}. ${copy.role}. ${copy.focus}`}>
+<CaseLayout title={`${project.title} - ${locale === 'ru' ? 'Эдуард Воробьев' : 'Eduard Vorobev'}`} description={`${copy.genre}. ${copy.role}. ${copy.focus}`}>
   <header class="case-wide project-heading">
     <a class="back-link" href={`${locale === 'ru' ? '/ru/' : '/'}#projects`}>{locale === 'ru' ? '← Все проекты' : '← All projects'}</a>
     <h1>{project.title}</h1>
@@ -30,8 +30,8 @@ const copy = project.copy[locale];
     <div class="project-overview">
       <slot name="overview" />
     </div>
+    {project.slug === 'level-legends' && <ProjectContribution />}
   </section>
-  {project.slug === 'level-legends' && <ProjectHighlights />}
   <slot />
 </CaseLayout>
 

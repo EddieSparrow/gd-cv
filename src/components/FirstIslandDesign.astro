@@ -1,8 +1,8 @@
 ---
 const ru=Astro.currentLocale==='ru';
 const c=ru?{
-  "title": "Как я выстроил первый остров с гарантированной победой и ощущением опасности",
-  "requirement": "Первое прохождение должно было завершаться победой — это было заданное продуктовое требование. Я выстраивал последовательность встреч и сложность внутри этого ограничения.",
+  "title": "Как я выстроил первую арену с гарантированной победой и ощущением опасности",
+  "requirement": "Первое прохождение должно было завершаться победой - это было заданное продуктовое требование. Я выстраивал последовательность встреч и сложность внутри этого ограничения.",
   "cases": [
     {
       "title": "Освоение без ставки на удачу",
@@ -29,7 +29,7 @@ const c=ru?{
         },
         {
           "label": "Решение",
-          "text": "Первого босса заменили на более опасного. В первом прохождении предусмотрен постановочный момент: босс доводит героя до грани гибели, после чего игрок получает особую способность и продолжает бой. Цель перелома — вернуть ощущение угрозы и изменить темп через получение новой силы.",
+          "text": "Первого босса заменили на более опасного. В первом прохождении предусмотрен постановочный момент: босс доводит героя до грани гибели, после чего игрок получает особую способность и продолжает бой. Цель перелома - вернуть ощущение угрозы и изменить темп через получение новой силы.",
           "emphasis": true
         },
         {
@@ -44,7 +44,7 @@ const c=ru?{
       "rows": [
         {
           "label": "Причина продолжить",
-          "text": "Прежний финал не оставлял достаточно сильного впечатления. Я добавил голема, который замораживает арену, а во второй фазе разбивает ледяной пол прыжками. Игрок и босс проваливаются на подземную арену, где бой продолжается в новых условиях. Босс оставался доступным по сложности, но сам бой стал динамичнее, а арена — разнообразнее.",
+          "text": "Прежний финал не оставлял достаточно сильного впечатления. Я добавил голема, который замораживает арену, а во второй фазе разбивает ледяной пол прыжками. Игрок и босс проваливаются на подземную арену, где бой продолжается в новых условиях. Босс оставался доступным по сложности, но сам бой стал динамичнее, а арена - разнообразнее.",
           "emphasis": false
         }
       ]
@@ -52,7 +52,7 @@ const c=ru?{
   ],
   phases:['Освоить отдельные угрозы','Соединить знакомые правила','Пережить перелом и получить силу','Завершить ярким финалом']
 }:{
-  "title": "Designing a first island with a guaranteed win and a sense of danger",
+  "title": "Designing a first arena with a guaranteed win and a sense of danger",
   "requirement": "The first run had to end in victory: this was a product requirement. I designed the encounter sequence and difficulty within that constraint.",
   "cases": [
     {
@@ -107,7 +107,7 @@ const c=ru?{
 <section class="case-wide first-island">
  <h4>{c.title}</h4>
  <p class="requirement">{c.requirement}</p>
- <ol class="learning-path" aria-label={ru?'Последовательность первого острова':'First-island sequence'}>{c.phases.map((phase,i)=><li><span>{`0${i+1}`}</span>{phase}</li>)}</ol>
+ <ol class="learning-path" aria-label={ru?'Последовательность первой арены':'First-arena sequence'}>{c.phases.map((phase,i)=><li><span>{`0${i+1}`}</span>{phase}</li>)}</ol>
  {c.cases.map(item=><section class="ftue-case">
   <h5>{item.title}</h5>
   <dl>{item.rows.map(row=><div class:list={['case-row',{'case-emphasis':row.emphasis}]}><dt>{row.label}</dt><dd>{row.text}</dd></div>)}</dl>
@@ -117,7 +117,7 @@ const c=ru?{
    <source src="/media/level-legends/golem-arena-transition.mp4" type="video/mp4" />
    <a href="/media/level-legends/golem-arena-transition.mp4">{ru?'Смотреть фрагмент боя':'Watch the combat clip'}</a>
   </video>
-  <figcaption><strong>{ru?'Смена арены во второй фазе':'An arena change in the second phase'}</strong><p>{ru?'Прыжки голема разрушают ледяной пол. Игрок и босс проваливаются на подземную арену, где бой продолжается.':'The golem’s jumps shatter the ice floor. Player and boss fall into an underground arena, where combat continues.'}</p></figcaption>
+  <figcaption><strong>{ru?'Смена арены во второй фазе':'An arena change in the second phase'}</strong><p>{ru?'Прыжки голема разрушают ледяной пол. Игрок и босс проваливаются на подземную арену, где бой продолжается. Переход на более тесную арену усиливал напряжение без повышения урона по игроку.':'The golem’s jumps shatter the ice floor. Player and boss fall into an underground arena, where combat continues. Moving to a tighter arena increased tension without increasing damage dealt to the player.'}</p></figcaption>
  </figure>
 </section>
 
