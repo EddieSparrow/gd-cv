@@ -8,7 +8,7 @@ const c = ru ? {
   watch: 'Больше всего люблю смотреть, как люди играют в то, что я придумал.',
   moments: 'Как игрок сражается, изучает, задаёт вопросы (я не отвечаю, игра должна ответить) и отклоняется от маршрута.',
   surprise: 'Последнее обожаю особенно:',
-  outcomes: ['если мой замысел не выдерживает неожиданного хода - я учусь на этом;', 'а если всё работает, хотя я такого решения даже не предполагал, - значит, система оказалась гибче, чем я сам думал!'],
+  outcomes: ['если мой замысел не выдерживает неожиданного хода - я учусь на этом;', 'а если всё работает, хотя я такого решения даже не предполагал, значит, система оказалась гибче, чем я сам думал!'],
   hobbies: 'В свободное время я пишу книгу и путешествую, а ещё одно моё «нишевое» хобби - разбирать неудачные игры: думать, что именно там не работает, как я бы это исправил и почему разработчики это не сделали.',
   contact: 'Написать мне',
 } : {
@@ -27,16 +27,14 @@ const c = ru ? {
   <section class="introduction" aria-labelledby="about-title">
     <div class="intro-copy">
       <h1 id="about-title">{c.title}</h1>
-      <p class="lead"><strong>{c.lead}</strong></p>
+      <p>{c.lead}</p>
       {ru ? <p>Сначала настолки и дворовые игры с собственными правилами (компов у нас ещё не было). Потом карты и моды для <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Позже немного поучаствовал в разработке так и не вышедшей <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>. Сейчас вместе с командой делаю <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a> - проектирую боевые системы, боссов и прогрессию. А в свободное время разрабатываю собственный PC-прототип <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> - экшен про вылазки в заражённый город.</p> : <p>First came board games and playground games with my own rules (we didn’t have computers yet). Then maps and mods for <a href="https://xgm.guru/p/apocalypss/index" target="_blank" rel="noopener noreferrer">Warcraft III</a>. Later, I briefly contributed to <a href="https://boomstarter.ru/projects/88050/born" target="_blank" rel="noopener noreferrer">Born</a>, which never released. Now I’m working with a team on <a href="https://www.level-legends.app/" target="_blank" rel="noopener noreferrer">Level Legends</a>, designing combat systems, bosses and progression. In my spare time, I’m developing my own PC prototype, <strong><a href="https://youtu.be/JiU_7SIbXtM" target="_blank" rel="noopener noreferrer">No Safe District</a></strong> - an action game about expeditions into an infected city.</p>}
     </div>
 
   </section>
   <div class="story">
-    <section aria-labelledby="watch-title">
-      <h2 id="watch-title" class="watch-heading">{c.watch}</h2>
-      <p>{c.moments}</p>
-      <p class="outcomes-intro"><strong>{c.surprise}</strong></p>
+    <section>
+      <p class="play-observation">{c.watch} {c.moments} <strong>{c.surprise}</strong></p>
       <ul class="outcomes">{c.outcomes.map(outcome => <li>{outcome}</li>)}</ul>
     </section>
     <section aria-label={ru ? 'Хобби' : 'Hobbies'}>
@@ -67,19 +65,17 @@ const c = ru ? {
   h1 { margin: 0 0 var(--space-6); font-size: clamp(2.5rem, 1.75rem + 2.5vw, 4rem); letter-spacing: -.035em; }
   p { margin: 0 0 var(--space-4); color: var(--color-text-muted); line-height: 1.75; }
   p:last-child { margin-bottom: 0; }
-  .lead { font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.5; color: var(--color-text); margin-bottom: var(--space-6); }
   strong { font-weight: var(--font-weight-medium); }
   a { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--color-accent) 50%, transparent); }
   a:hover { text-decoration-color: currentColor; }
   .portrait { margin: 0; border-radius: 1rem; overflow: hidden; background: var(--color-surface); }
   .portrait :global(img) { display: block; width: 100%; height: auto;  }
   .story { margin-top: 2.5rem; }
-  .outcomes-intro { margin-bottom: var(--space-2); color: var(--color-text); }
+  .play-observation { margin-bottom: var(--space-2); }
+  .play-observation strong { color: var(--color-text); }
   .outcomes { margin: 0; padding-inline-start: 1.25em; color: var(--color-text-muted); line-height: 1.75; }
-  .outcomes li + li { margin-top: var(--space-3); }
+  .outcomes li + li { margin-top: var(--space-1); }
   .story section + section { margin-top: 2.5rem; }
-  h2 { margin: 0 0 var(--space-4); line-height: 1.35; letter-spacing: -.02em; text-wrap: pretty; }
-  .watch-heading { font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); color: var(--color-accent); }
   footer { margin-top: 2.5rem; padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
   .contact { margin-top: var(--space-2); font-size: var(--font-size-description); }
   .contact summary { display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 2.75rem; color: var(--color-accent); cursor: pointer; list-style: none; }
