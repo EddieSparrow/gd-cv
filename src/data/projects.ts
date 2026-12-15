@@ -49,13 +49,13 @@ export const projects: Project[] = [
       ru: {
         genre: 'Прототип · Экшен с видом сверху · PC',
         role: 'Геймдизайнер / Gameplay Developer',
-        focus: 'Спроектировал и реализовал систему динамических событий, поведение орд и военных отрядов.',
+        focus: 'Спроектировал и реализовал симуляцию района. Орды и патрули продолжают двигаться и сражаться даже за пределами экрана.',
         imageAlt: 'Орда заражённых приближается к баррикадам на ночном перекрёстке',
       },
       en: {
         genre: 'Prototype · Top-down action · PC',
         role: 'Game Designer / Gameplay Developer',
-        focus: 'Designed and implemented a dynamic event system and AI behaviour for hordes and military squads.',
+        focus: 'Designed and built a district simulation where hordes and patrols keep moving and fighting off screen.',
         imageAlt: 'A horde of infected approaching barricades at a city intersection at night',
       },
     },

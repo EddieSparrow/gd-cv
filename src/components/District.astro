@@ -8,6 +8,15 @@ const home = ru ? '/ru/' : '/';
 const project = projects.find(p => p.slug === 'no-safe-district')!;
 const poster = await getImage({ src: project.image, width: 1280, height: 720, position: 'left', format: 'webp' });
 const copy = project.copy[ru ? 'ru' : 'en'];
+const simulation = ru ? [
+  ['Число', 'Для бродячих заражённых, которых игрок ещё не встречал, храню только их количество в каждой зоне.'],
+  ['«Фишка»', 'У каждого NPC есть позиция, фракция, здоровье и цель. Вдали от игрока «фишка» делает один шаг по маршруту раз в 5–10 секунд.'],
+  ['Персонаж', 'На подходе к камере NPC получает модель и анимации. Когда игрок уходит, состояние NPC сохраняется на «фишке».'],
+] : [
+  ['Count', 'For wandering infected the player has yet to encounter, I track how many remain in each zone.'],
+  ['Token', 'An individual NPC has a position, faction, health and goal. Off screen, I advance it along its route every 5–10 seconds.'],
+  ['Character', 'As an NPC nears the camera, it gets a model and animations. When the player leaves, the token retains the character’s state.'],
+];
 const sections = ru ? [
   ['director','Как дать игроку передышку','После встречи район затихает. Что произойдёт, если игрок продолжит шуметь?',
    'Я дал событиям разную стоимость. Район копит давление и может потратить его на небольшую орду сейчас или накопить на крупную. На скорость накопления влияют заражённость, активные ульи и близость к ним. Чем дороже событие, тем дольше передышка.',
@@ -56,7 +65,7 @@ const sections = ru ? [
     <section aria-label={ru ? 'Мой вклад' : 'My contribution'}>
       <div>
         <strong>{copy.role}</strong>
-        <p>{ru ? 'Спроектировал и реализовал в Unity систему динамических событий, поведение орд и военных отрядов. Их маршруты пересекаются независимо от игрока. Он может вмешаться в бой или воспользоваться моментом и пройти мимо.' : 'I designed and implemented the dynamic event system, horde behaviour and military squad AI in Unity. Groups cross paths independently of the player, who can join the fight or slip past while they are distracted.'}</p>
+        <p>{ru ? 'Спроектировал и реализовал в Unity систему динамических событий, поведение орд и патрулей. Если игрок обойдёт бой и вернётся на ту же улицу позже, он может застать там уже только победителей.' : 'I designed and implemented the event director, horde behaviour and patrol AI in Unity. A player who skirts a fight and returns to the same street later may find only the winning side left.'}</p>
       </div>
       <figure>
         <video data-evacuation controls muted playsinline loop preload="none" poster={poster.src} width="1280" height="720" aria-labelledby="evacuation">
@@ -66,8 +75,23 @@ const sections = ru ? [
       </figure>
     </section>
     <h2>{ru ? 'Решения и проверка' : 'Design decisions and testing'}</h2>
+    <Block id="offscreen" title={ru ? '01  /  Как город живёт за кадром' : '01  /  How the city stays alive off screen'}
+      description={ru ? 'Я проектировал район с расчётом на тысячу NPC. Как сохранить последствия встреч, которые игрок даже не видел?' : 'I designed for a district of up to 1,000 NPCs. How could encounters the player never saw still leave a mark?'}>
+      <p>{ru
+        ? 'В тесте с 223 заражёнными движение и ИИ занимали 13,56 мс из 33 мс на кадр. Я задался вопросом, что игра должна помнить об улице, когда игрок уходит. Так появились три уровня детализации.'
+        : 'With 223 infected, movement and AI took 13.56 ms of a 33 ms frame in one test. I asked what the game needed to remember about a street once the player left. That led me to three levels of detail.'}</p>
+      <dl class="case-wide simulation">
+        {simulation.map(([label,text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}
+      </dl>
+      <p>{ru
+        ? 'Когда «фишки» людей и заражённых попадают в одну ячейку карты, игра считает суммарный урон каждой стороны. У безоружных есть шанс сбежать. Я ограничил потери тремя бойцами с каждой стороны за шаг, чтобы игрок мог успеть вмешаться.'
+        : 'When human and infected tokens share a map cell, the game calculates each side’s total damage. Unarmed civilians have a chance to escape. I capped losses at three per side per step to give the player time to intervene.'}</p>
+      <p><strong>{ru ? 'Где ломалась иллюзия. ' : 'Where the illusion broke. '}</strong>{ru
+        ? 'В одном тесте 7 из 69 заражённых появились прямо в кадре. За один шаг «фишка» успевала перескочить границу видимости. Я ограничил шаг у края зоны, где включается полная симуляция. Дальше заражённый сам входит в кадр.'
+        : 'In one test, 7 of 69 infected popped into view. A single step could carry a token past the edge of the screen. I capped the step at the boundary where full simulation begins, so the infected walk into view.'}</p>
+    </Block>
     {sections.map(([id,title,description,...paragraphs],i) => (
-      <Block id={id} title={`0${i+1}  /  ${title}`} description={description}>
+      <Block id={id} title={`0${i+2}  /  ${title}`} description={description}>
         {paragraphs.map(text => <p>{text}</p>)}
       </Block>
     ))}
@@ -90,7 +114,11 @@ const sections = ru ? [
   video { display:block; width:100%; height:auto; border-radius:var(--radius-medium); background:#0c1321; }
   figcaption { margin-top:.6rem; }
   footer { margin-top:2.5rem; }
+  .simulation { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5rem; padding:1.25rem; background:var(--color-surface); border-radius:var(--radius-medium); }
+  .simulation dt { font-weight:var(--font-weight-semibold); }
+  .simulation dd { margin:.35rem 0 0; font-size:var(--font-size-description); color:var(--color-text-muted); }
   @media(max-width:850px) {
+    .simulation { grid-template-columns:1fr; gap:1rem; }
     section { grid-template-columns:1fr; gap:.75rem; margin-bottom:2rem; }
   }
 </style>
