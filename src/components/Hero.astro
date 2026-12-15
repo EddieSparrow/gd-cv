@@ -3,25 +3,22 @@ const locale = Astro.currentLocale ?? 'en';
 const copy = locale === 'ru'
   ? {
       title: 'Геймдизайнер',
-      description: 'Проектирую и прототипирую игровые механики и системы. Есть практический опыт работы с боевыми системами, ИИ противников, прогрессией и балансом.',
-      process: 'От первых концепций и реализации до плейтестов и итераций.',
+      description: 'Проектирую боевые системы, поведение противников и прогрессию. Собираю прототипы в Unity и создаю инструменты для проверки баланса.',
     }
   : {
       title: 'Game Designer',
-      description: 'I design and prototype gameplay mechanics and systems, with hands-on experience in combat, enemy AI, progression and balancing.',
-      process: 'From initial concepts and implementation to playtesting and iteration.',
+      description: 'I design combat systems, enemy AI and progression. I build prototypes in Unity and create tools to test game balance.',
     };
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title">{copy.title}</h1>
   <p class="hero-description">{copy.description}</p>
-  <p class="hero-process">{copy.process}</p>
 </section>
 
 <style>
   .hero {
-    padding-block: clamp(2.5rem, 5.6vw, 5rem);
+    padding-block: clamp(1.5rem, 3.5vw, 3rem);
   }
 
   h1 {
@@ -33,11 +30,5 @@ const copy = locale === 'ru'
     max-width: 62ch;
     margin: 0;
     text-wrap: pretty;
-  }
-
-  .hero-process {
-    margin-top: var(--space-4);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-description);
   }
 </style>

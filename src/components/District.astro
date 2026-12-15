@@ -1,0 +1,103 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Block from './MechanicBlock.astro';
+import { getImage } from 'astro:assets';
+import { projects } from '@/data/projects';
+const ru = Astro.currentLocale === 'ru';
+const home = ru ? '/ru/' : '/';
+const project = projects.find(p => p.slug === 'no-safe-district')!;
+const poster = await getImage({ src: project.image, width: 1280, height: 720, position: 'left', format: 'webp' });
+const copy = project.copy[ru ? 'ru' : 'en'];
+const sections = ru ? [
+  ['director','Как дать игроку передышку','После встречи район затихает. Что произойдёт, если игрок продолжит шуметь?',
+   'Я дал событиям разную стоимость. Район копит давление и может потратить его на небольшую орду сейчас или накопить на крупную. На скорость накопления влияют заражённость, активные ульи и близость к ним. Чем дороже событие, тем дольше передышка.',
+   'На время передышки я останавливаю фоновый прирост давления. Шум по-прежнему пополняет запас. Игрок может воспользоваться паузой, чтобы пройти дальше, но затяжной бой способен привлечь новую угрозу.',
+   'Во время осады это правило создало бы замкнутый круг. Игрок вынужден обороняться, шум приносит давление, а оно оплачивает следующую встречу. Поэтому на время осады я отключил оба источника прироста.'],
+  ['ai','Почему орда не может выбрать цель','Две группы атакуют с разных сторон. Орда разворачивается туда-сюда и ни до кого не доходит.',
+   'Я добавил минимальное время удержания цели. Пока цель остаётся доступной, очередное попадание с другой стороны не может мгновенно развернуть всю группу. По умолчанию орда держит цель 3 секунды.',
+   'У этого решения есть цена. Чем дольше орда держит цель, тем труднее отвлечь её от союзника. Для настройки я вынес интервал в Inspector. Проверочный сценарий — два источника угрозы по разные стороны улицы, сначала одновременно, затем с задержкой.'],
+  ['exit','Когда пора уходить?','Вызов транспорта превращает знакомый перекрёсток в позицию, которую придётся удержать.',
+   'Во время вылазки игрок ищет припасы и выполняет задания. Для возвращения я выбрал точку высадки. Игрок уже видел это место и может заранее запомнить подходы к нему.',
+   'В сильно заражённом районе после вызова транспорта осада длится до его прибытия. Я направляю орду с одной стороны широким фронтом. Игроку приходится следить за флангами, но у него остаётся тыл. Теперь при выборе момента эвакуации важно и то, какие улицы игрок успел освободить.'],
+  ['tools','Как воспроизвести редкую встречу','Собрал тестовую сцену, где нужное событие можно вызвать одной клавишей.',
+   'В обычной вылазке директор сам выбирает событие. В тестовой сцене я могу сразу вызвать патруль, операцию у улья или встречу солдат с ордой. В Unity вижу маршрут группы, источник шума и состояние директора.',
+   'Пример проверки у улья. У отряда должна быть собственная задача, но если солдаты уничтожат улей, игроку нечего будет делать. Поэтому отряд занимает позиции и сражается с заражёнными, а уничтожить наросты должен игрок.'],
+  ['performance','Сколько стоит поиск цели','В замере со 108 персонажами кеширование сэкономило 7,5 мс из 21,5 мс на кадр.',
+   'Сначала я проверил, мешает ли количество компонентов. Отключил четыре компонента у 153 заражённых. Время кадра изменилось с 11,0 до 11,1 мс. Выигрыша не было.',
+   'В профайлере нашёл повторные обходы иерархии при поиске цели. Один и тот же коллайдер заставлял ИИ заново искать здоровье и фракцию персонажа. Я сохранил связь коллайдера с персонажем в кеше.',
+   'Это отдельные замеры. В другом прогоне development-сборки с 223 живыми заражёнными кадр занимал 33 мс. Крупнейшие затраты приходились на перемещение (7,25 мс) и логику заражённых (6,31 мс).'],
+] : [
+  ['director','When does the district let up?','An encounter buys the player a breather. What if they keep making noise?',
+   'I assigned each event a cost. The district can spend pressure on a small horde now or save up for a larger one. Infection, active hives and proximity to a hive affect the rate. Expensive events buy longer breaks.',
+   'During a break I pause passive pressure gain. Noise still counts. The player can use the lull to move on, but a prolonged fight can draw more trouble.',
+   'A siege would turn this into a feedback loop. The player has to defend a position, making noise that pays for the next encounter. I suspend both sources of pressure during a siege.'],
+  ['ai','Why the horde keeps turning','Two groups attack from opposite sides. The horde keeps switching targets and reaches neither.',
+   'I added a minimum commitment time. While a target remains valid, a hit from another direction cannot immediately turn the group. The default interval is three seconds.',
+   'Longer commitment makes it harder to draw a horde away from an ally. I exposed the interval in the Inspector. The test setup puts two threats across the street from each other, first acting simultaneously and then with a delay.'],
+  ['exit','When is it time to leave?','Calling for transport turns a familiar crossing into a position to defend.',
+   'Players search for supplies and complete objectives on a sortie. I placed extraction at the drop-off point so players can learn the approaches when they arrive.',
+   'In heavily infected districts the siege lasts until transport arrives. Hordes advance on a broad front from one side, leaving the player a rear while threatening the flanks. The streets a player has already cleared now matter when deciding when to leave.'],
+  ['tools','Reproducing a rare encounter','I built a test scene where a single key triggers a specific event.',
+   'On a regular sortie the director selects events. In the test scene I can request a patrol, a hive sweep or a squad facing a horde. Unity shows the route, noise source and director state.',
+   'One test concerns the hive sweep. Soldiers need their own objective, but destroying the hive would leave the player nothing to do. The squad takes up positions and fights the infected while the player remains responsible for destroying the growths.'],
+  ['performance','The cost of finding a target','With 108 characters, caching saved 7.5 ms of a 21.5 ms frame in one profiling run.',
+   'I first tested component count. Disabling four components on 153 infected moved frame time from 11.0 to 11.1 ms. There was no gain.',
+   'Profiling revealed repeated hierarchy searches during target selection. The same collider prompted the AI to look up health and faction repeatedly. I cached the character associated with each collider.',
+   'These were separate measurements. In another development build run, a frame with 223 live infected took 33 ms. Movement (7.25 ms) and infected AI (6.31 ms) were the largest costs.'],
+];
+---
+<BaseLayout title={`No Safe District · ${ru ? 'Эдуард Воробьев' : 'Eduard Vorobev'}`} description={copy.focus}>
+  <main class="container">
+    <a href={home+'#projects'}>{ru ? '← Все проекты' : '← All projects'}</a>
+    <header>
+      <h1>No Safe District</h1>
+      <p class="text-description">{copy.genre}</p>
+    </header>
+    <section aria-label={ru ? 'Мой вклад' : 'My contribution'}>
+      <div>
+        <strong>{copy.role}</strong>
+        <p>{ru ? 'Спроектировал и реализовал в Unity систему динамических событий, поведение орд и военных отрядов. Их маршруты пересекаются независимо от игрока. Он может вмешаться в бой или воспользоваться моментом и пройти мимо.' : 'I designed and implemented the dynamic event system, horde behaviour and military squad AI in Unity. Groups cross paths independently of the player, who can join the fight or slip past while they are distracted.'}</p>
+      </div>
+      <figure>
+        <video data-evacuation controls muted playsinline loop preload="none" poster={poster.src} width="1280" height="720" aria-labelledby="evacuation">
+          <source src="/media/no-safe-district/evacuation.mp4" type="video/mp4" />
+        </video>
+        <figcaption id="evacuation">{ru ? 'Оборона точки эвакуации. Игроку нужно продержаться до прибытия транспорта.' : 'Defending the extraction point. The player must hold out until transport arrives.'}</figcaption>
+      </figure>
+    </section>
+    <h2>{ru ? 'Решения и проверка' : 'Design decisions and testing'}</h2>
+    {sections.map(([id,title,description,...paragraphs],i) => (
+      <Block id={id} title={`0${i+1}  /  ${title}`} description={description}>
+        {paragraphs.map(text => <p>{text}</p>)}
+      </Block>
+    ))}
+    <p class="text-caption">{project.technologies.join(' · ')} · {ru ? 'Модели персонажей' : 'Character models'} — Synty POLYGON</p>
+    <footer>
+      <a href={home+'projects/level-legends/'}>{ru ? 'Другой проект' : 'Next project'} · LEVEL LEGENDS →</a>
+      <a href="mailto:eddiesparrow34@gmail.com">{ru ? 'Написать мне' : 'Email me'} ↗</a>
+    </footer>
+  </main>
+</BaseLayout>
+<style>
+  main { padding-block:1rem 4rem; }
+  header,footer { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+  header { margin:1.5rem 0 2rem; }
+  header p,h1 { margin:0; }
+  h1,h2 { letter-spacing:-.035em; }
+  section { display:grid; grid-template-columns: 1fr 1.23fr; align-items:start; gap:clamp(2rem,5vw,4rem); margin-bottom:3rem; scroll-margin:2rem; }
+  strong { color:var(--color-text-muted); font-size:1rem; }
+  figure { margin:0; }
+  video { display:block; width:100%; height:auto; border-radius:var(--radius-medium); background:#0c1321; }
+  figcaption { margin-top:.6rem; }
+  footer { margin-top:2.5rem; }
+  @media(max-width:850px) {
+    section { grid-template-columns:1fr; gap:.75rem; margin-bottom:2rem; }
+  }
+</style>
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-evacuation]');
+  if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.muted = true;
+    video.play().catch(() => { /* Native controls allow manual playback. */ });
+  }
+</script>

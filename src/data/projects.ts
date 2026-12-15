@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import levelLegendsImage from '@/assets/projects/level-legends-card.png';
+import districtImage from '@/assets/projects/no-safe-district-card.png';
 
 export type Locale = 'en' | 'ru';
 
@@ -28,14 +29,34 @@ export const projects: Project[] = [
       en: {
         genre: 'Action Roguelite · Web / Telegram',
         role: 'Game Designer',
-        focus: 'Combat Systems · Enemy AI · Roguelike Progression · Balancing',
+        focus: 'Designed combat systems, enemies and progression. Independently developed a game mode and a balance simulator.',
         imageAlt: 'LEVEL LEGENDS artwork featuring a knight and fantasy enemies',
       },
       ru: {
         genre: 'Action Roguelite · Web / Telegram',
         role: 'Геймдизайнер',
-        focus: 'Боевые системы · ИИ противников · Roguelike-прогрессия · Баланс',
+        focus: 'Проектировал боевые системы, противников и прогрессию. Самостоятельно разработал игровой режим и симулятор баланса.',
         imageAlt: 'Арт LEVEL LEGENDS: рыцарь и фэнтезийные противники',
+      },
+    },
+  },
+  {
+    slug: 'no-safe-district',
+    title: 'NO SAFE DISTRICT',
+    image: districtImage,
+    technologies: ['Unity 6', 'C#', 'NavMesh', 'Unity Profiler'],
+    copy: {
+      ru: {
+        genre: 'Прототип · Экшен с видом сверху · PC',
+        role: 'Геймдизайнер / Gameplay Developer',
+        focus: 'Спроектировал и реализовал систему динамических событий, поведение орд и военных отрядов.',
+        imageAlt: 'Орда заражённых приближается к баррикадам на ночном перекрёстке',
+      },
+      en: {
+        genre: 'Prototype · Top-down action · PC',
+        role: 'Game Designer / Gameplay Developer',
+        focus: 'Designed and implemented a dynamic event system and AI behaviour for hordes and military squads.',
+        imageAlt: 'A horde of infected approaching barricades at a city intersection at night',
       },
     },
   },

@@ -37,5 +37,16 @@ const locale = Astro.currentLocale ?? 'en';
   <body>
     <SiteHeader />
     <slot />
+    <script>
+      function openLinkedCase() {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target instanceof HTMLDetailsElement && !target.open) {
+          target.open = true;
+          target.scrollIntoView();
+        }
+      }
+      openLinkedCase();
+      window.addEventListener('hashchange', openLinkedCase);
+    </script>
   </body>
 </html>

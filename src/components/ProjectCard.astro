@@ -15,7 +15,7 @@ const copy = project.copy[locale];
 <article>
   <a class:list={['project-card', { reverse }]} href={projectUrl(project, locale)}>
     <div class="project-image">
-      <Image src={project.image} alt={copy.imageAlt} widths={[480, 768, 1280]} sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1200px) 50vw, 576px" width={1280} height={720} loading="lazy" />
+      <Image src={project.image} position={project.slug === 'no-safe-district' ? 'left' : 'center'} alt={copy.imageAlt} widths={[480, 768, 1280]} sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1200px) 50vw, 576px" width={1280} height={720} loading="lazy" />
     </div>
     <div class="project-copy">
       <div>
