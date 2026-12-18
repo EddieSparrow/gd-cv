@@ -8,6 +8,7 @@ export interface Project {
   slug: string;
   title: string;
   image: ImageMetadata;
+  preview?: string;
   technologies: string[];
   links?: { play: string; website: string };
   copy: Record<Locale, {
@@ -24,6 +25,7 @@ export const projects: Project[] = [
     title: 'LEVEL LEGENDS',
     links: { play: 'https://web.level-legends.app/', website: 'https://www.level-legends.app/' },
     image: levelLegendsImage,
+    preview: '/media/level-legends/preview.mp4',
     technologies: ['Babylon.js', 'Google Sheets', 'Figma', 'PostHog', 'Custom Balance Simulator'],
     copy: {
       en: {
@@ -44,6 +46,7 @@ export const projects: Project[] = [
     slug: 'no-safe-district',
     title: 'NO SAFE DISTRICT',
     image: districtImage,
+    preview: '/media/no-safe-district/evacuation.mp4',
     technologies: ['Unity 6', 'C#', 'NavMesh', 'Unity Profiler'],
     copy: {
       ru: {

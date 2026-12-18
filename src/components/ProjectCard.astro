@@ -16,6 +16,7 @@ const copy = project.copy[locale];
   <a class:list={['project-card', { reverse }]} href={projectUrl(project, locale)}>
     <div class="project-image">
       <Image src={project.image} position={project.slug === 'no-safe-district' ? 'left' : 'center'} alt={copy.imageAlt} widths={[480, 768, 1280]} sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1200px) 50vw, 576px" width={1280} height={720} loading="lazy" />
+      {project.preview && <video data-preview={project.preview} muted loop playsinline preload="none" aria-hidden="true"></video>}
     </div>
     <div class="project-copy">
       <div>
@@ -33,6 +34,50 @@ const copy = project.copy[locale];
     </div>
   </a>
 </article>
+
+<script>
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-preview]')) {
+    const card = video.closest('a')!;
+    let hovering = false;
+
+    function stop() {
+      video.classList.remove('playing');
+      video.pause();
+    }
+
+    function update() {
+      if (reducedMotion.matches || document.hidden || !(hovering || card.matches(':focus-visible'))) {
+        stop();
+        return;
+      }
+      if (!video.paused) return;
+      if (!video.src) video.src = video.dataset.preview!;
+      else video.currentTime = 0;
+      video.muted = true;
+      video.play().catch(() => { /* Keep the cover if playback is blocked. */ });
+    }
+
+    video.addEventListener('playing', () => {
+      if (!video.paused) video.classList.add('playing');
+    });
+    video.addEventListener('error', stop);
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hovering = true;
+      update();
+    });
+    card.addEventListener('pointerleave', () => {
+      hovering = false;
+      update();
+    });
+    card.addEventListener('focus', update);
+    card.addEventListener('blur', update);
+    reducedMotion.addEventListener('change', update);
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('pagehide', stop);
+  }
+</script>
 
 <style>
   .project-card {
@@ -59,6 +104,7 @@ const copy = project.copy[locale];
   }
 
   .project-image {
+    position: relative;
     overflow: hidden;
     border-radius: var(--radius-medium);
     background: var(--color-surface);
@@ -70,7 +116,20 @@ const copy = project.copy[locale];
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 240ms ease;
+  }
+
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  video.playing {
+    opacity: 1;
   }
 
   .project-copy {
@@ -149,8 +208,8 @@ const copy = project.copy[locale];
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .project-card:hover .project-image :global(img) {
-      transform: scale(1.025);
+    video {
+      transition: opacity 360ms ease;
     }
   }
 
