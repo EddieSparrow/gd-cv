@@ -1,0 +1,371 @@
+---
+const ru = Astro.currentLocale === 'ru';
+---
+<canvas id="dot-field" aria-hidden="true"></canvas>
+<div id="fireflies" aria-hidden="true">
+  {[0,1,2].map(() => <span class="firefly" hidden></span>)}
+</div>
+<div id="field-switch" role="group" aria-label={ru ? 'Фон' : 'Background'}>
+  <button data-mode="off">{ru ? 'Без фона' : 'Off'}</button>
+  <button data-mode="a">{ru ? 'A · Магнит' : 'A · Magnet'}</button>
+  <button data-mode="b">{ru ? 'B · Контур' : 'B · Loop'}</button>
+</div>
+<style>
+  canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1 }
+  #fireflies {
+    position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:-1;
+    color:#b86a05; --glow:#ffb133;
+  }
+  :global([data-theme="dark"]) #fireflies { color:#fff4b8; --glow:#ffbe49 }
+  .firefly {
+    position:absolute; width:7px; height:7px; margin:-3.5px;
+    border-radius:50%; background:currentColor;
+    box-shadow:0 0 5px var(--glow),0 0 12px 3px var(--glow);
+    animation:drift 7s ease-in-out infinite, blink 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0%,100% { transform:translate(-11px,3px) }
+    32% { transform:translate(5px,-12px) }
+    68% { transform:translate(12px,10px) }
+  }
+  @keyframes blink { from { opacity:.55 } to { opacity:1 } }
+  #fireflies :global(.reward) {
+    position:absolute; font:600 14px var(--font-body);
+    transform:translate(-50%,-50%);
+  }
+  #field-switch {
+    position:fixed; bottom:16px; right:16px; z-index:5; display:flex; padding:4px;
+    background:var(--color-surface); border:1px solid var(--color-border);
+    border-radius:24px; box-shadow:0 4px 18px #0001;
+  }
+  button { font:500 13px/1.5 var(--font-body); color:var(--color-text-muted); background:none;
+    padding:7px 12px; border:0; border-radius:20px; cursor:pointer }
+  button:hover { color:var(--color-accent) }
+  button[aria-pressed=true] { color:var(--color-accent); background:color-mix(in srgb,var(--color-accent) 12%,transparent) }
+  @media (max-width:767px), (hover:none), (prefers-reduced-motion:reduce) {
+    #field-switch { display:none }
+  }
+</style>
+<script>
+  const field = document.querySelector<HTMLCanvasElement>('#dot-field');
+  if (field) setup(field);
+
+  function setup(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d')!;
+    const buttons = document.querySelectorAll<HTMLButtonElement>('#field-switch button');
+    const motion = matchMedia('(min-width:768px) and (hover:hover) and (prefers-reduced-motion:no-preference)');
+    const root = document.documentElement;
+    const step = 46;
+    const snapRadius = 26;
+    const snapBias = 5;
+    let columns = 0;
+    let target: Dot | undefined;
+    let tracking = false;
+    const flies = [...document.querySelectorAll<HTMLElement>('.firefly')];
+    let maxPoints = 18;
+    const bonuses = [0,2,5,9];
+    const routes = new Map<HTMLElement, {animation: Animation, spot:Dot, end:Dot}>();
+    const bursts: {start:number, count:number, polygon:Path2D, distances:number[],
+      radius:number, sparks:{x:number,y:number,vx:number,vy:number,life:number}[]}[]=[];
+    let gold='';
+    type Dot = {x:number,y:number};
+    let mode = new URL(location.href).searchParams.get('bg') || 'b';
+    let dots: Dot[] = [], path: Dot[] = [], loop: Dot[] = [];
+    let mx = -500, my = -500, power = 0, lastMove = -5000, closed = -5000;
+    let frame = 0, prev = 0, width = 0, height = 0;
+    let accent = '', ink = '';
+    const clamp = (v:number) => Math.max(0,Math.min(1,v));
+    // Keep targets in the gaps between content, inside a closable grid cell.
+    function placeFlies(force=false) {
+      if(mode !== 'b' || !motion.matches) {
+        for(const route of routes.values()) route.animation.cancel();
+        routes.clear();
+        return;
+      }
+      const obstacles = [...document.querySelectorAll('header,h1,h2,.hero-description,.project-card,#field-switch')].map(el=>{
+        if(!el.matches('h1,h2')) return el.getBoundingClientRect();
+        const range=document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      });
+      const free = (x:number,y:number) => !obstacles.some(r=>
+        x>r.left-24 && x<r.right+24 && y>r.top-24 && y<r.bottom+24);
+      const cells = dots.map(p=>({x:p.x+step/2,y:p.y+step/2})).filter(p=>
+        p.x>step && p.x<width-step && p.y>step && p.y<height-step && free(p.x,p.y));
+      // Choose a meeting area with enough space for three separate flight paths.
+      const distance=(a:Dot,b:Dot)=>Math.hypot(a.x-b.x,a.y-b.y);
+      const clear=(a:Dot,b:Dot)=>!obstacles.some(r=>
+        Math.max(a.x,b.x)>r.left-24 && Math.min(a.x,b.x)<r.right+24 &&
+        Math.max(a.y,b.y)>r.top-24 && Math.min(a.y,b.y)<r.bottom+24);
+      if(!force && routes.size===3 && [...routes.values()].every(r=>clear(r.spot,r.end))) return;
+      for(const route of routes.values()) route.animation.cancel();
+      routes.clear();
+      for(const fly of flies) fly.hidden=true;
+      if(!cells.length) return;
+      const sample=()=>cells[Math.floor(Math.random()*cells.length)];
+      let group:Dot[]=[];
+      for(let i=0;i<12;i++) {
+        const center=sample();
+        const area=cells.filter(p=>distance(p,center)<220 && clear(p,center));
+        if(area.length>group.length) group=area.sort((a,b)=>distance(a,center)-distance(b,center));
+      }
+      const starts:Dot[]=[];
+      for(const fly of flies) {
+        const end=group[starts.length];
+        if(!end) break;
+        const choices=group.filter(p=>clear(p,end) && !starts.includes(p));
+        const score=(p:Dot)=>Math.min(distance(p,end),...starts.map(s=>distance(p,s)));
+        const spot=choices.sort((a,b)=>score(b)-score(a))[0] ?? end;
+        starts.push(spot);
+        fly.style.left=spot.x+'px'; fly.style.top=spot.y+'px';
+        fly.style.animationDelay=-Math.random()*7+'s';
+        fly.hidden=!!fly.dataset.caught;
+        const route=fly.animate([{translate:'0px 0px'},{translate:(end.x-spot.x)+'px '+(end.y-spot.y)+'px'}],
+          {duration:6800,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+        routes.set(fly,{animation:route,spot,end});
+      }
+    }
+    function catchFlies(shape:Dot[],now:number) {
+      const polygon=new Path2D();
+      for(const p of shape) polygon.lineTo(p.x,p.y);
+      polygon.closePath();
+      ctx.save();
+      ctx.resetTransform();
+      const caught: {fly:HTMLElement,x:number,y:number}[]=[];
+      for(const fly of flies) {
+        if(fly.hidden) continue;
+        const r=fly.getBoundingClientRect();
+        const x=r.x+r.width/2, y=r.y+r.height/2;
+        if(!ctx.isPointInPath(polygon,x,y)) continue;
+        caught.push({fly,x,y});
+      }
+      const count=caught.length;
+      if(!count) { ctx.restore(); return false }
+      const distances=dots.map(p=>{
+        if(count===3 && ctx.isPointInPath(polygon,p.x,p.y)) return 0;
+        let nearest=Infinity;
+        for(const source of count===3 ? shape : caught)
+          nearest=Math.min(nearest,Math.hypot(p.x-source.x,p.y-source.y));
+        return nearest;
+      });
+      ctx.restore();
+      const sparks=caught.flatMap(({x,y})=>Array.from({length:4+count*4},(_,i)=>{
+        const angle=(i+Math.random())*Math.PI*2/(4+count*4);
+        const speed=(20+count*24)*(.5+Math.random());
+        return {x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:420+Math.random()*200*count};
+      }));
+      bursts.push({start:now,count,polygon,distances,sparks,radius:count===3?Math.max(...distances)+100:count*210});
+      maxPoints+=bonuses[count];
+      for(const {fly} of caught) { fly.hidden=true; fly.dataset.caught='1' }
+      const reward=document.createElement('span');
+      reward.className='reward';
+      reward.textContent='+'+bonuses[count];
+      reward.style.left=caught.reduce((sum,p)=>sum+p.x/count,0)+'px';
+      reward.style.top=caught.reduce((sum,p)=>sum+p.y/count,0)+'px';
+      reward.style.fontSize=(12+count*2)+'px';
+      flies[0].parentElement!.append(reward);
+      reward.animate([{opacity:0,scale:.7},{opacity:1,scale:1.15,offset:.15},
+        {opacity:1,scale:1,offset:.6},{opacity:0,scale:1,translate:'0 -28px'}],
+        {duration:1000,fill:'forwards'}).onfinish=()=>{
+        if(!reward.isConnected) return;
+        reward.remove();
+        for(const {fly} of caught) {
+          delete fly.dataset.caught;
+          fly.hidden=!routes.has(fly);
+        }
+        if(count===3) placeFlies(true);
+      };
+      return true;
+    }
+    function request() {
+      if (!frame && mode !== 'off') frame = requestAnimationFrame(draw);
+    }
+    function reset() {
+      bursts.length=0;
+      gold=root.dataset.theme==='dark'?'#ffca5c':'#c57a08';
+      document.querySelectorAll('#fireflies .reward').forEach(el=>el.remove());
+      for(const fly of flies) delete fly.dataset.caught;
+      tracking=false; target=undefined;
+      path = []; loop = []; power = 0; lastMove = closed = -5000;
+      width = canvas.clientWidth; height = canvas.clientHeight;
+      const scale = Math.min(devicePixelRatio,2);
+      canvas.width = width*scale; canvas.height = height*scale;
+      ctx.setTransform(scale,0,0,scale,0,0);
+      const style = getComputedStyle(root);
+      accent = style.getPropertyValue('--color-accent').trim();
+      ink = style.getPropertyValue('--color-text').trim();
+      dots = [];
+      columns=Math.ceil((width-width/2%step)/step);
+      for(let y=step/2;y<height;y+=step)
+        for(let x=width/2%step;x<width;x+=step) dots.push({x,y});
+      for(const btn of buttons) btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
+      for(const fly of flies) fly.hidden=true;
+      placeFlies(true);
+      request();
+    }
+    function move(e:PointerEvent) {
+      if (!motion.matches || mode==='off' || e.pointerType==='touch') return;
+      const now = performance.now();
+      if(now-lastMove>=2400 || !tracking) {
+        path=[]; target=undefined; tracking=false;
+      }
+      lastMove=now;
+      const samples=e.getCoalescedEvents?.();
+      for(const sample of samples?.length ? samples : [e]) {
+        const dx=sample.clientX-mx, dy=sample.clientY-my;
+        if(mode==='b') {
+          // Follow the whole stroke even when the browser delivers only its endpoints.
+          const steps=tracking ? Math.max(1,Math.ceil(Math.hypot(dx,dy)/3)) : 1;
+          for(let i=1;i<=steps;i++) snap(mx+dx*i/steps,my+dy*i/steps,now);
+        }
+        mx=sample.clientX; my=sample.clientY; tracking=true;
+      }
+      request();
+    }
+    function snap(x:number,y:number,now:number) {
+      const col=Math.round((x-width/2%step)/step);
+      const row=Math.round((y-step/2)/step);
+      const dot=col>=0 && col<columns ? dots[row*columns+col] : undefined;
+      if(!dot) { target=undefined; return }
+      const tail=path.at(-1);
+      const distance=(p:Dot)=>Math.hypot(x-p.x,y-p.y);
+      const d=distance(dot);
+      // Keep the previous choice near a cell boundary, including diagonal moves.
+      if(dot===tail || (tail && distance(tail)<d+snapBias)) {
+        target=undefined;
+        return;
+      }
+      if(target && target!==dot && distance(target)<d+snapBias) return;
+      target=dot;
+      if(d>snapRadius) return;
+      target=undefined;
+      const index=path.indexOf(dot);
+      if(index<0) { path.push(dot); if(path.length>maxPoints) path.shift(); return }
+      const shape=path.slice(index);
+      const area=shape.reduce((a,p,i)=>{
+        const next=shape[(i+1)%shape.length];
+        return a+p.x*next.y-p.y*next.x;
+      },0);
+      if(Math.abs(area)>=step*step) {
+        loop=catchFlies(shape,now) ? [] : shape;
+        closed=now; path=[dot];
+      } else path.length=index+1;
+    }
+    function leave() { tracking=false; target=undefined; lastMove=Math.min(lastMove,performance.now()-1600); request() }
+    function draw(now:number) {
+      frame=0;
+      ctx.clearRect(0,0,width,height);
+      if(mode==='off') return;
+      const age=now-lastMove;
+      const fade=clamp((2400-age)/800);
+      if(!fade) path=[];
+      const dt=Math.min(50,now-prev); prev=now;
+      power+=((age<1300?1:0)-power)*(1-Math.exp(-dt/100));
+      const wave=clamp((now-closed)/1050);
+      if(wave===1) loop=[];
+      const origin=loop[0];
+      const tail=path.at(-1);
+      ctx.fillStyle=ctx.strokeStyle=accent;
+      ctx.lineJoin='round'; ctx.lineWidth=1.25;
+      if(origin) {
+        ctx.beginPath();
+        for(const p of loop) ctx.lineTo(p.x,p.y);
+        ctx.closePath(); ctx.globalAlpha=.14*(1-wave); ctx.fill();
+        ctx.globalAlpha=.7*(1-wave); ctx.stroke();
+      }
+      if(tail) {
+        ctx.beginPath();
+        for(const p of path) ctx.lineTo(p.x,p.y);
+        ctx.globalAlpha=.53*fade; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tail.x,tail.y); ctx.lineTo(mx,my);
+        ctx.globalAlpha=.31*fade; ctx.stroke();
+      }
+      for(const p of dots) {
+        const dx=mx-p.x, dy=my-p.y, d=Math.hypot(dx,dy);
+        const pull=power*clamp(1-d/158)**2;
+        const pulse=origin ? clamp(1-Math.abs(Math.hypot(p.x-origin.x,p.y-origin.y)-wave*255)/48)*(1-wave):0;
+        const active=path.includes(p)?fade:loop.includes(p)?1-wave:0;
+        const strength=Math.max(active,pull,pulse,p===target ? .95*fade : 0);
+        // In the game the painted centers must coincide with the snap grid.
+        const shift=mode==='a' ? pull*.85 : 0;
+        ctx.fillStyle=strength>.01?accent:ink;
+        ctx.globalAlpha=.095+strength*(mode === 'b' ? .55 : .85);
+        ctx.beginPath(); ctx.arc(p.x+dx*shift,p.y+dy*shift,1.15+strength*(mode === 'b' ? 2 : 2.8),0,Math.PI*2); ctx.fill();
+      }
+      if(target && fade) {
+        ctx.beginPath(); ctx.arc(target.x,target.y,6,0,Math.PI*2);
+        ctx.globalAlpha=.32*fade; ctx.stroke();
+      }
+      if(path.length>=3) {
+        ctx.beginPath();ctx.arc(path[0].x,path[0].y,8,0,Math.PI*2);
+        ctx.globalAlpha=.52*fade;ctx.stroke();
+      }
+      for(let i=bursts.length-1;i>=0;i--) {
+        const burst=bursts[i];
+        const {polygon,count,radius,distances,sparks}=burst;
+        const elapsed=Math.max(0,now-burst.start);
+        const t=clamp(elapsed/(600+count*250));
+        if(t===1) { bursts.splice(i,1); continue }
+        ctx.save();
+        ctx.strokeStyle=ctx.fillStyle=gold;
+        const flash=clamp(1-elapsed/650);
+        ctx.globalAlpha=flash*(.06+count*.045);
+        ctx.fill(polygon);
+        ctx.globalAlpha=flash;
+        ctx.shadowColor=gold;
+        ctx.shadowBlur=3*count;
+        ctx.lineWidth=1+count*.65;
+        ctx.stroke(polygon);
+        if(count===3) {
+          ctx.setLineDash([step*2,step*3]);
+          ctx.lineDashOffset=-elapsed*.65;
+          ctx.strokeStyle='#fff4bc';
+          ctx.lineWidth=1.6;
+          ctx.stroke(polygon);
+          ctx.setLineDash([]);
+        }
+        ctx.shadowBlur=0;
+        const front=radius*clamp((t-.1)/.9);
+        const band=count===3 ? 115 : 54;
+        for(let j=0;j<dots.length;j++) {
+          const pulse=clamp(1-Math.abs(distances[j]-front)/band);
+          if(!pulse) continue;
+          ctx.globalAlpha=pulse*(count===3?clamp((1-t)*4):1-t)*.85;
+          ctx.beginPath();
+          ctx.arc(dots[j].x,dots[j].y,1.3+pulse*1.9,0,Math.PI*2);
+          ctx.fill();
+        }
+        ctx.strokeStyle=gold;
+        ctx.lineCap='round';
+        for(const s of sparks) {
+          const u=clamp(elapsed/s.life);
+          if(u===1) continue;
+          const travel=u*(2-u);
+          const x=s.x+s.vx*travel, y=s.y+s.vy*travel+36*u*u;
+          ctx.globalAlpha=1-u*u;
+          ctx.lineWidth=2.3-1.6*u;
+          ctx.beginPath();ctx.moveTo(x,y);
+          ctx.lineTo(x-s.vx*.09*(1-u),y-s.vy*.09*(1-u));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if(fade || origin || power>.002 || bursts.length) request();
+    }
+    for(const btn of buttons) btn.onclick=()=>{
+      mode=btn.dataset.mode!;
+      const url=new URL(location.href); url.searchParams.set('bg',mode);
+      history.replaceState(null,'',url); reset();
+    };
+    window.addEventListener('resize',reset);
+    window.addEventListener('pointermove',move);
+    document.documentElement.addEventListener('pointerleave',leave);
+    window.addEventListener('blur',leave);
+    window.addEventListener('scroll',leave);
+    window.addEventListener('scrollend',()=>placeFlies());
+    document.fonts.ready.then(()=>placeFlies());
+    motion.addEventListener('change',reset);
+    new MutationObserver(reset).observe(root,{attributes:true,attributeFilter:['data-theme']});
+    reset();
+  }
+</script>

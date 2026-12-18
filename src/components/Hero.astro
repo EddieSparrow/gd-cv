@@ -1,4 +1,5 @@
 ---
+import Field from './Field.astro';
 const locale = Astro.currentLocale ?? 'en';
 const copy = locale === 'ru'
   ? {
@@ -11,6 +12,7 @@ const copy = locale === 'ru'
     };
 ---
 
+{import.meta.env.DEV && <Field />}
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title">{copy.title}</h1>
   <p class="hero-description">{copy.description}</p>
