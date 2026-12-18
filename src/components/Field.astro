@@ -1,9 +1,12 @@
 ---
 const ru = Astro.currentLocale === 'ru';
+// Each slot opens after six more nodes of line capacity.
+const values = [1,1,1,1,1,2,1,1,2,3,1,2];
 ---
 <canvas id="dot-field" aria-hidden="true"></canvas>
 <div id="fireflies" aria-hidden="true">
-  {[0,1,2].map(() => <span class="firefly" hidden></span>)}
+  {values.map(value => <span class="firefly" data-value={value} hidden></span>)}
+  <span class="bomb" data-value="0" hidden></span>
 </div>
 <div id="field-switch" role="group" aria-label={ru ? 'Фон' : 'Background'}>
   <button data-mode="off">{ru ? 'Без фона' : 'Off'}</button>
@@ -17,11 +20,38 @@ const ru = Astro.currentLocale === 'ru';
     color:#b86a05; --glow:#ffb133;
   }
   :global([data-theme="dark"]) #fireflies { color:#fff4b8; --glow:#ffbe49 }
-  .firefly {
+  .firefly, .bomb {
     position:absolute; width:7px; height:7px; margin:-3.5px;
     border-radius:50%; background:currentColor;
     box-shadow:0 0 5px var(--glow),0 0 12px 3px var(--glow);
     animation:drift 7s ease-in-out infinite, blink 2.4s ease-in-out infinite alternate;
+  }
+  .bomb {
+    width:20px; height:20px; margin:-10px; background:#cf0000;
+    border:1px solid #fff;
+    box-shadow:0 0 0 1px #590000, 0 0 6px 2px #f00, 0 0 17px 5px #ff000080;
+    animation:drift 6s ease-in-out infinite;
+  }
+  .bomb::before, .bomb::after {
+    content:''; position:absolute; top:50%; left:50%; width:14px; height:3px;
+    background:white; border-radius:2px; transform:translate(-50%,-50%) rotate(45deg);
+  }
+  .bomb::after { transform:translate(-50%,-50%) rotate(-45deg) }
+  #fireflies :global(.penalty) {
+    color:white; background:#c60e2f; border-radius:6px; padding:1px 8px;
+    box-shadow:0 0 18px #ff143b80;
+  }
+  .firefly[data-value="2"] {
+    width:10px; height:10px; margin:-5px; --glow:#ff8747;
+    background:#fff1be; border:1.5px solid #ef762c;
+  }
+  .firefly[data-value="3"] {
+    width:13px; height:13px; margin:-6.5px; --glow:#a088ff;
+    background:#faf4ff; border:2px solid #9a73ec;
+  }
+  .firefly[data-value="3"]::after {
+    content:''; position:absolute; inset:-6px; border:1px solid #ae84ff;
+    border-radius:50%; opacity:.75;
   }
   @keyframes drift {
     0%,100% { transform:translate(-11px,3px) }
@@ -61,12 +91,17 @@ const ru = Astro.currentLocale === 'ru';
     let columns = 0;
     let target: Dot | undefined;
     let tracking = false;
-    const flies = [...document.querySelectorAll<HTMLElement>('.firefly')];
+    let edgeExit: number | undefined;
+    let rim: Dot[] = [];
+    const flies = [...document.querySelectorAll<HTMLElement>('#fireflies > [data-value]')];
+    const bomb = document.querySelector<HTMLElement>('#fireflies .bomb')!;
+    const bombAt = 36;
     let maxPoints = 18;
-    const bonuses = [0,2,5,9];
-    const routes = new Map<HTMLElement, {animation: Animation, spot:Dot, end:Dot}>();
-    const bursts: {start:number, count:number, polygon:Path2D, distances:number[],
-      radius:number, sparks:{x:number,y:number,vx:number,vy:number,life:number}[]}[]=[];
+    const routes = new Map<HTMLElement, {animation: Animation, spot:Dot, end:Dot, points:Dot[]}>();
+    let preview=import.meta.env.DEV ? new URL(location.href).searchParams.get('stage') : null;
+    const lateAt=()=>Math.max(42,Math.ceil(rim.length*.85));
+    const bursts: {start:number, intensity:number, full:boolean, blast?:Dot, polygon:Path2D, distances:number[],
+      radius:number, sparks:{x:number,y:number,vx:number,vy:number,life:number,color:string}[]}[]=[];
     let gold='';
     type Dot = {x:number,y:number};
     let mode = new URL(location.href).searchParams.get('bg') || 'b';
@@ -76,10 +111,11 @@ const ru = Astro.currentLocale === 'ru';
     let accent = '', ink = '';
     const clamp = (v:number) => Math.max(0,Math.min(1,v));
     // Keep targets in the gaps between content, inside a closable grid cell.
-    function placeFlies(force=false) {
+    function placeFlies(force=false, capture?: {polygon:Path2D, shape:Dot[], points:Dot[]}) {
       if(mode !== 'b' || !motion.matches) {
         for(const route of routes.values()) route.animation.cancel();
         routes.clear();
+        for(const fly of flies) fly.hidden=true;
         return;
       }
       const obstacles = [...document.querySelectorAll('header,h1,h2,.hero-description,.project-card,#field-switch')].map(el=>{
@@ -92,38 +128,183 @@ const ru = Astro.currentLocale === 'ru';
         x>r.left-24 && x<r.right+24 && y>r.top-24 && y<r.bottom+24);
       const cells = dots.map(p=>({x:p.x+step/2,y:p.y+step/2})).filter(p=>
         p.x>step && p.x<width-step && p.y>step && p.y<height-step && free(p.x,p.y));
-      // Choose a meeting area with enough space for three separate flight paths.
-      const distance=(a:Dot,b:Dot)=>Math.hypot(a.x-b.x,a.y-b.y);
+      const active=flies.filter(fly=>fly!==bomb).slice(0,Math.floor(maxPoints/6));
+      if(maxPoints>=bombAt && cells.length) {
+        active.length=Math.min(active.length,cells.length-1);
+        active.push(bomb);
+      }
+      const population=Math.min(active.length,cells.length);
+      active.length=population;
+      const distance=(a:Dot,b:Dot)=>Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2);
       const clear=(a:Dot,b:Dot)=>!obstacles.some(r=>
         Math.max(a.x,b.x)>r.left-24 && Math.min(a.x,b.x)<r.right+24 &&
         Math.max(a.y,b.y)>r.top-24 && Math.min(a.y,b.y)<r.bottom+24);
-      if(!force && routes.size===3 && [...routes.values()].every(r=>clear(r.spot,r.end))) return;
-      for(const route of routes.values()) route.animation.cancel();
-      routes.clear();
-      for(const fly of flies) fly.hidden=true;
-      if(!cells.length) return;
-      const sample=()=>cells[Math.floor(Math.random()*cells.length)];
+      // Keep survivors on their routes when new slots unlock.
+      for(const [fly,r] of routes) {
+        if(force || !active.includes(fly) || r.points.some((p,i)=>i>0 && !clear(r.points[i-1],p))) {
+          r.animation.cancel();
+          routes.delete(fly);
+          fly.hidden=true;
+        }
+      }
+      if(routes.size===population) return;
+      // Test in CSS pixels. Allow space for the firefly's drift around its route.
+      ctx.save();
+      ctx.resetTransform();
+      ctx.lineWidth=44;
+      ctx.lineJoin='round';
+      // Reject disjoint points and segments before asking Canvas about the polygon.
+      const pad=ctx.lineWidth/2;
+      let left=Infinity, right=-Infinity, top=Infinity, bottom=-Infinity;
+      for(const p of capture?.shape ?? []) {
+        left=Math.min(left,p.x-pad); right=Math.max(right,p.x+pad);
+        top=Math.min(top,p.y-pad); bottom=Math.max(bottom,p.y+pad);
+      }
+      const disjoint=(a:Dot,b:Dot)=>Math.max(a.x,b.x)<left || Math.min(a.x,b.x)>right ||
+        Math.max(a.y,b.y)<top || Math.min(a.y,b.y)>bottom;
+      const outside=(p:Dot)=>!capture || disjoint(p,p) || (!ctx.isPointInPath(capture.polygon,p.x,p.y) &&
+        !ctx.isPointInStroke(capture.polygon,p.x,p.y));
+      const away=(p:Dot)=>!capture || capture.points.every(o=>distance(o,p)>=step*2);
+      let pool=cells;
+      if(capture) {
+        const safe=cells.filter(outside);
+        const distant=safe.filter(away);
+        const needed=population-routes.size;
+        if(distant.length>=needed) pool=distant;
+        else if(safe.length) pool=safe;
+        else {
+          // A screen-sized loop may cover every available cell.
+          const uncovered=cells.filter(p=>!ctx.isPointInPath(capture.polygon,p.x,p.y));
+          const separation=(p:Dot)=>Math.min(...capture.points.map(o=>distance(o,p)));
+          pool=uncovered.length ? uncovered : cells.map(p=>({p,d:separation(p)}))
+            .sort((a,b)=>b.d-a.d).slice(0,population).map(entry=>entry.p);
+        }
+      }
+      const avoidsCapture=(a:Dot,b:Dot)=>{
+        if(!capture || disjoint(a,b)) return true;
+        const steps=Math.ceil(distance(a,b)/12);
+        for(let i=0;i<=steps;i++) {
+          const t=i/(steps||1);
+          if(!outside({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})) return false;
+        }
+        return true;
+      };
+      const sample=()=>pool[Math.floor(Math.random()*pool.length)];
+      const stage=maxPoints>=lateAt()?'patrol':maxPoints>=36?'cross':'gather';
+      const connect=(a:Dot,b:Dot)=>clear(a,b) && avoidsCapture(a,b);
+      // Only the newest start can decrease a cell's previously measured clearance.
+      const clearance=new Map<Dot,number>();
+      const spacing=(p:Dot)=>clearance.get(p) ?? width+height;
+      const registerStart=(s:Dot)=>{
+        for(const p of pool) clearance.set(p,Math.min(spacing(p),distance(p,s)));
+      };
+      for(const r of routes.values()) registerStart(r.spot);
+      const key=(p:Dot)=>p.x+','+p.y;
+      const byPosition=new Map<string,Dot>();
+      if(stage==='cross') for(const p of pool) byPosition.set(key(p),p);
+      // A crossing needs opposite approaches. Prefer hubs far from existing groups.
+      const crossings: {spot:Dot,end:Dot}[]=[];
+      const makeCrossing=()=>{
+        let best=-1;
+        for(let i=0;i<24;i++) {
+          const center=sample();
+          const pairs:{spot:Dot,end:Dot}[]=[];
+          for(const spot of pool) {
+            const d=distance(spot,center);
+            if(d<step || d>step*3.5 || spacing(spot)<step) continue;
+            const end=byPosition.get(key({x:2*center.x-spot.x,y:2*center.y-spot.y}));
+            if(end && connect(spot,end)) pairs.push({spot,end});
+          }
+          if(!pairs.length) continue;
+          const score=Math.min(3,pairs.length)*width+spacing(center);
+          if(score<=best) continue;
+          best=score;
+          crossings.length=0;
+          while(pairs.length && crossings.length<3) {
+            const separation=(p:Dot)=>Math.min(distance(p,center),...crossings.map(c=>distance(p,c.spot)));
+            pairs.sort((a,b)=>separation(b.spot)-separation(a.spot));
+            crossings.push(pairs.shift()!);
+          }
+        }
+      };
+      // The last phase spreads targets across the board. Prefer circuits to shuttles.
+      const patrol=()=>{
+        const tried=new Set<Dot>();
+        let fallback:Dot[]=[];
+        for(let i=0;i<16;i++) {
+          let spot:Dot|undefined;
+          for(const p of pool) {
+            if((!spot || spacing(p)>spacing(spot)) && !tried.has(p)) spot=p;
+          }
+          if(!spot) break;
+          if(!fallback.length) fallback=[spot,spot];
+          if(spacing(spot)<step) break;
+          tried.add(spot);
+          // Test long legs first. Stop as soon as a valid endpoint is found.
+          const nearby=pool.filter(p=>p!==spot && distance(p,spot)<=step*6)
+            .sort((a,b)=>distance(b,spot)-distance(a,spot));
+          const end=nearby.find(p=>connect(spot,p));
+          if(!end) continue;
+          if(fallback[0]===fallback[1]) fallback=[spot,end];
+          const area=(p:Dot)=>Math.abs((end.x-spot.x)*(p.y-spot.y)-(end.y-spot.y)*(p.x-spot.x));
+          const turn=nearby.sort((a,b)=>area(b)-area(a)).find(p=>area(p)>=step*step && connect(spot,p) && connect(end,p));
+          if(turn) return [spot,end,turn,spot];
+          if(distance(spot,end)>=step*3) return [spot,end];
+        }
+        return fallback;
+      };
       let group:Dot[]=[];
-      for(let i=0;i<12;i++) {
+      for(let i=0;stage==='gather' && i<12;i++) {
         const center=sample();
-        const area=cells.filter(p=>distance(p,center)<220 && clear(p,center));
+        const area=pool.filter(p=>distance(p,center)<220 && clear(p,center));
         if(area.length>group.length) group=area.sort((a,b)=>distance(a,center)-distance(b,center));
       }
-      const starts:Dot[]=[];
-      for(const fly of flies) {
-        const end=group[starts.length];
-        if(!end) break;
-        const choices=group.filter(p=>clear(p,end) && !starts.includes(p));
-        const score=(p:Dot)=>Math.min(distance(p,end),...starts.map(s=>distance(p,s)));
-        const spot=choices.sort((a,b)=>score(b)-score(a))[0] ?? end;
-        starts.push(spot);
+      const ends=new Set([...routes.values()].map(r=>key(r.end)));
+      for(const [index,fly] of active.entries()) {
+        if(routes.has(fly) || fly.dataset.caught) continue;
+        let points:Dot[];
+        let duration=6800+Math.floor(index/3)*950;
+        if(fly===bomb) {
+          // Cross a live route on a different beat so the hazard can be dodged.
+          const legs=[...routes.values()].filter(r=>distance(r.spot,r.end)>step*2);
+          let leg:Dot[]|undefined;
+          for(const {spot,end} of legs.sort((a,b)=>distance(b.spot,b.end)-distance(a.spot,a.end))) {
+            const middle={x:(spot.x+end.x)/2,y:(spot.y+end.y)/2};
+            const options=pool.filter(p=>distance(p,middle)<step*4 && spacing(p)>0);
+            const side=(p:Dot)=>(p.x-middle.x)*(end.y-spot.y)-(p.y-middle.y)*(end.x-spot.x);
+            options.sort((a,b)=>side(b)-side(a));
+            const a=options[0], b=options.at(-1);
+            if(a && b && side(a)>0 && side(b)<0 && connect(a,b)) { leg=[a,b]; break }
+          }
+          points=leg ?? patrol();
+          duration=3700;
+        } else if(stage==='gather') {
+          const end=group.find(p=>!ends.has(key(p))) ?? pool.find(p=>!ends.has(key(p))) ?? sample();
+          ends.add(key(end));
+          const choices=pool.filter(p=>distance(p,end)<250 && spacing(p)>0);
+          const score=(p:Dot)=>Math.min(distance(p,end),spacing(p));
+          points=[choices.sort((a,b)=>score(b)-score(a)).find(p=>connect(p,end)) ?? end,end];
+        } else if(stage==='cross') {
+          if(!crossings.length) makeCrossing();
+          const pair=crossings.shift();
+          points=pair?[pair.spot,pair.end]:patrol();
+          duration=4600+Math.floor(index/3)*730;
+        } else {
+          points=patrol();
+          const length=points.reduce((sum,p,i)=>i?sum+distance(points[i-1],p):0,0);
+          duration=Math.max(2200,length*1000/(44+index%4*8+Number(fly.dataset.value)*5));
+        }
+        const [spot,end]=points;
+        registerStart(spot);
         fly.style.left=spot.x+'px'; fly.style.top=spot.y+'px';
         fly.style.animationDelay=-Math.random()*7+'s';
-        fly.hidden=!!fly.dataset.caught;
-        const route=fly.animate([{translate:'0px 0px'},{translate:(end.x-spot.x)+'px '+(end.y-spot.y)+'px'}],
-          {duration:6800,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
-        routes.set(fly,{animation:route,spot,end});
+        fly.hidden=false;
+        const route=fly.animate(points.map(p=>({translate:(p.x-spot.x)+'px '+(p.y-spot.y)+'px'})),
+          {duration,iterations:Infinity,direction:points.length>2?'normal':'alternate',
+            easing:stage==='patrol'?'linear':'ease-in-out'});
+        routes.set(fly,{animation:route,spot,end,points});
       }
+      ctx.restore();
     }
     function catchFlies(shape:Dot[],now:number) {
       const polygon=new Path2D();
@@ -131,49 +312,66 @@ const ru = Astro.currentLocale === 'ru';
       polygon.closePath();
       ctx.save();
       ctx.resetTransform();
-      const caught: {fly:HTMLElement,x:number,y:number}[]=[];
+      const caught: {fly:HTMLElement,x:number,y:number,value:number}[]=[];
       for(const fly of flies) {
         if(fly.hidden) continue;
         const r=fly.getBoundingClientRect();
         const x=r.x+r.width/2, y=r.y+r.height/2;
         if(!ctx.isPointInPath(polygon,x,y)) continue;
-        caught.push({fly,x,y});
+        caught.push({fly,x,y,value:Number(fly.dataset.value)});
       }
       const count=caught.length;
       if(!count) { ctx.restore(); return false }
+      // Preserve +2/+5/+9 for ordinary catches; avoid quadratic growth in large groups.
+      const blast=caught.find(p=>p.fly===bomb);
+      const extra=caught.reduce((sum,p)=>sum+Math.max(0,p.value-1),0);
+      const bonus=blast ? -Math.min(maxPoints-18,Math.round(maxPoints*.2)) :
+        (count===1 ? 2 : count===2 ? 5 : 9+4*(count-3))+2*extra;
+      const powerLevel=count+.5*extra;
+      const intensity=blast ? .85 : clamp((powerLevel-1)/12);
+      const full=!blast && powerLevel>=10;
+      const spread=!blast && powerLevel>=6;
       const distances=dots.map(p=>{
-        if(count===3 && ctx.isPointInPath(polygon,p.x,p.y)) return 0;
+        if(blast) return Math.hypot(p.x-blast.x,p.y-blast.y);
+        if(spread && ctx.isPointInPath(polygon,p.x,p.y)) return 0;
         let nearest=Infinity;
-        for(const source of count===3 ? shape : caught)
+        for(const source of spread ? shape : caught)
           nearest=Math.min(nearest,Math.hypot(p.x-source.x,p.y-source.y));
         return nearest;
       });
       ctx.restore();
-      const sparks=caught.flatMap(({x,y})=>Array.from({length:4+count*4},(_,i)=>{
-        const angle=(i+Math.random())*Math.PI*2/(4+count*4);
-        const speed=(20+count*24)*(.5+Math.random());
-        return {x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:420+Math.random()*200*count};
-      }));
-      bursts.push({start:now,count,polygon,distances,sparks,radius:count===3?Math.max(...distances)+100:count*210});
-      maxPoints+=bonuses[count];
-      for(const {fly} of caught) { fly.hidden=true; fly.dataset.caught='1' }
+      const sparks=(blast?[blast]:caught).flatMap(({x,y,value})=>{
+        const amount=blast ? 32 : 4+2*value+Math.round(intensity*4);
+        const color=blast?'#ff2347':value===3?'#ae84ff':value===2?'#ff8747':gold;
+        return Array.from({length:amount},(_,i)=>{
+          const angle=(i+Math.random())*Math.PI*2/amount;
+          const speed=(22+value*11+intensity*78)*(.5+Math.random());
+          return {x,y,color,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:350+Math.random()*(220+500*intensity)};
+        });
+      });
+      if(blast) bursts.length=0;
+      bursts.push({start:now,intensity,full,blast,polygon,distances,sparks,radius:full?Math.max(...distances)+100:120+intensity*630});
+      maxPoints+=bonus;
+      for(const {fly} of caught) {
+        routes.get(fly)?.animation.cancel();
+        routes.delete(fly);
+        fly.hidden=true;
+        fly.dataset.caught='1';
+      }
       const reward=document.createElement('span');
-      reward.className='reward';
-      reward.textContent='+'+bonuses[count];
-      reward.style.left=caught.reduce((sum,p)=>sum+p.x/count,0)+'px';
-      reward.style.top=caught.reduce((sum,p)=>sum+p.y/count,0)+'px';
-      reward.style.fontSize=(12+count*2)+'px';
+      reward.className=blast?'reward penalty':'reward';
+      reward.textContent=blast?'−'+Math.abs(bonus):'+'+bonus;
+      reward.style.left=(blast?.x ?? caught.reduce((sum,p)=>sum+p.x/count,0))+'px';
+      reward.style.top=(blast?.y ?? caught.reduce((sum,p)=>sum+p.y/count,0))+'px';
+      reward.style.fontSize=(14+intensity*10)+'px';
       flies[0].parentElement!.append(reward);
       reward.animate([{opacity:0,scale:.7},{opacity:1,scale:1.15,offset:.15},
         {opacity:1,scale:1,offset:.6},{opacity:0,scale:1,translate:'0 -28px'}],
         {duration:1000,fill:'forwards'}).onfinish=()=>{
         if(!reward.isConnected) return;
         reward.remove();
-        for(const {fly} of caught) {
-          delete fly.dataset.caught;
-          fly.hidden=!routes.has(fly);
-        }
-        if(count===3) placeFlies(true);
+        for(const {fly} of caught) delete fly.dataset.caught;
+        placeFlies(false,{polygon,shape,points:caught});
       };
       return true;
     }
@@ -185,7 +383,7 @@ const ru = Astro.currentLocale === 'ru';
       gold=root.dataset.theme==='dark'?'#ffca5c':'#c57a08';
       document.querySelectorAll('#fireflies .reward').forEach(el=>el.remove());
       for(const fly of flies) delete fly.dataset.caught;
-      tracking=false; target=undefined;
+      tracking=false; target=undefined; edgeExit=undefined;
       path = []; loop = []; power = 0; lastMove = closed = -5000;
       width = canvas.clientWidth; height = canvas.clientHeight;
       const scale = Math.min(devicePixelRatio,2);
@@ -198,20 +396,60 @@ const ru = Astro.currentLocale === 'ru';
       columns=Math.ceil((width-width/2%step)/step);
       for(let y=step/2;y<height;y+=step)
         for(let x=width/2%step;x<width;x+=step) dots.push({x,y});
+      // Clockwise grid perimeter, using the same nodes as the regular stroke.
+      const rows=dots.length/columns;
+      rim=dots.slice(0,columns);
+      for(let r=1;r<rows;r++) rim.push(dots[(r+1)*columns-1]);
+      if(rows>1) rim.push(...dots.slice(-columns,-1).reverse());
+      for(let r=rows-2;r>0;r--) rim.push(dots[r*columns]);
+      if(preview && motion.matches) {
+        if(preview==='mid') maxPoints=36;
+        if(preview==='end') maxPoints=lateAt();
+        preview=null;
+      }
       for(const btn of buttons) btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
       for(const fly of flies) fly.hidden=true;
       placeFlies(true);
       request();
     }
+    function nearestEdge(x:number,y:number) {
+      let best=0, distance=Infinity;
+      rim.forEach((p,i)=>{
+        const d=(x-p.x)**2+(y-p.y)**2;
+        if(d<distance) { distance=d; best=i }
+      });
+      return best;
+    }
+    function pauseAtEdge(e:PointerEvent) {
+      if(e.pointerType==='touch' || edgeExit!==undefined) return;
+      if(!tracking || !path.length || !rim.length) { leave(); return }
+      edgeExit=nearestEdge(mx,my);
+      target=undefined;
+      request();
+    }
+    function resumeAtEdge(x:number,y:number,now:number) {
+      if(edgeExit===undefined) return;
+      const end=nearestEdge(x,y);
+      // The browser reports no positions outside the viewport. Follow the shorter arc.
+      const direction=(end-edgeExit+rim.length)%rim.length<=rim.length/2 ? 1 : -1;
+      for(let i=edgeExit;;i=(i+direction+rim.length)%rim.length) {
+        const p=rim[i];
+        snap(p.x,p.y,now);
+        if(i===end) break;
+      }
+      mx=rim[end].x; my=rim[end].y;
+      edgeExit=undefined;
+    }
     function move(e:PointerEvent) {
       if (!motion.matches || mode==='off' || e.pointerType==='touch') return;
       const now = performance.now();
-      if(now-lastMove>=2400 || !tracking) {
+      if(edgeExit===undefined && (now-lastMove>=2400 || !tracking)) {
         path=[]; target=undefined; tracking=false;
       }
       lastMove=now;
       const samples=e.getCoalescedEvents?.();
       for(const sample of samples?.length ? samples : [e]) {
+        resumeAtEdge(sample.clientX,sample.clientY,now);
         const dx=sample.clientX-mx, dy=sample.clientY-my;
         if(mode==='b') {
           // Follow the whole stroke even when the browser delivers only its endpoints.
@@ -223,6 +461,9 @@ const ru = Astro.currentLocale === 'ru';
       request();
     }
     function snap(x:number,y:number,now:number) {
+      if(!dots.length) return;
+      x=Math.max(dots[0].x,Math.min(x,dots[dots.length-1].x));
+      y=Math.max(dots[0].y,Math.min(y,dots[dots.length-1].y));
       const col=Math.round((x-width/2%step)/step);
       const row=Math.round((y-step/2)/step);
       const dot=col>=0 && col<columns ? dots[row*columns+col] : undefined;
@@ -251,13 +492,13 @@ const ru = Astro.currentLocale === 'ru';
         closed=now; path=[dot];
       } else path.length=index+1;
     }
-    function leave() { tracking=false; target=undefined; lastMove=Math.min(lastMove,performance.now()-1600); request() }
+    function leave() { edgeExit=undefined; tracking=false; target=undefined; lastMove=Math.min(lastMove,performance.now()-1600); request() }
     function draw(now:number) {
       frame=0;
       ctx.clearRect(0,0,width,height);
       if(mode==='off') return;
       const age=now-lastMove;
-      const fade=clamp((2400-age)/800);
+      const fade=edgeExit!==undefined ? 1 : clamp((2400-age)/800);
       if(!fade) path=[];
       const dt=Math.min(50,now-prev); prev=now;
       power+=((age<1300?1:0)-power)*(1-Math.exp(-dt/100));
@@ -302,21 +543,29 @@ const ru = Astro.currentLocale === 'ru';
       }
       for(let i=bursts.length-1;i>=0;i--) {
         const burst=bursts[i];
-        const {polygon,count,radius,distances,sparks}=burst;
+        const {polygon,intensity,full,blast,radius,distances,sparks}=burst;
         const elapsed=Math.max(0,now-burst.start);
-        const t=clamp(elapsed/(600+count*250));
+        const t=clamp(elapsed/(680+intensity*900));
         if(t===1) { bursts.splice(i,1); continue }
         ctx.save();
-        ctx.strokeStyle=ctx.fillStyle=gold;
-        const flash=clamp(1-elapsed/650);
-        ctx.globalAlpha=flash*(.06+count*.045);
+        const color=blast?'#ff173c':gold;
+        ctx.strokeStyle=ctx.fillStyle=color;
+        const flash=clamp(1-elapsed/(450+intensity*480));
+        ctx.globalAlpha=flash*(.075+intensity*.15);
         ctx.fill(polygon);
         ctx.globalAlpha=flash;
-        ctx.shadowColor=gold;
-        ctx.shadowBlur=3*count;
-        ctx.lineWidth=1+count*.65;
+        ctx.shadowColor=color;
+        ctx.shadowBlur=2+intensity*10;
+        ctx.lineWidth=1.35+intensity*2;
         ctx.stroke(polygon);
-        if(count===3) {
+        if(blast) {
+          const shock=clamp(elapsed/520);
+          ctx.globalAlpha=(1-shock)**2;
+          ctx.lineWidth=7*(1-shock)+1;
+          ctx.beginPath();
+          ctx.arc(blast.x,blast.y,12+180*shock*(2-shock),0,Math.PI*2);
+          ctx.stroke();
+        } else if(intensity>=.25) {
           ctx.setLineDash([step*2,step*3]);
           ctx.lineDashOffset=-elapsed*.65;
           ctx.strokeStyle='#fff4bc';
@@ -326,20 +575,20 @@ const ru = Astro.currentLocale === 'ru';
         }
         ctx.shadowBlur=0;
         const front=radius*clamp((t-.1)/.9);
-        const band=count===3 ? 115 : 54;
+        const band=42+intensity*80;
         for(let j=0;j<dots.length;j++) {
           const pulse=clamp(1-Math.abs(distances[j]-front)/band);
           if(!pulse) continue;
-          ctx.globalAlpha=pulse*(count===3?clamp((1-t)*4):1-t)*.85;
+          ctx.globalAlpha=pulse*(full?clamp((1-t)*4):1-t)*(.55+intensity*.4);
           ctx.beginPath();
           ctx.arc(dots[j].x,dots[j].y,1.3+pulse*1.9,0,Math.PI*2);
           ctx.fill();
         }
-        ctx.strokeStyle=gold;
         ctx.lineCap='round';
         for(const s of sparks) {
           const u=clamp(elapsed/s.life);
           if(u===1) continue;
+          ctx.strokeStyle=s.color;
           const travel=u*(2-u);
           const x=s.x+s.vx*travel, y=s.y+s.vy*travel+36*u*u;
           ctx.globalAlpha=1-u*u;
@@ -350,7 +599,7 @@ const ru = Astro.currentLocale === 'ru';
         }
         ctx.restore();
       }
-      if(fade || origin || power>.002 || bursts.length) request();
+      if((fade && edgeExit===undefined) || origin || power>.002 || bursts.length) request();
     }
     for(const btn of buttons) btn.onclick=()=>{
       mode=btn.dataset.mode!;
@@ -359,7 +608,7 @@ const ru = Astro.currentLocale === 'ru';
     };
     window.addEventListener('resize',reset);
     window.addEventListener('pointermove',move);
-    document.documentElement.addEventListener('pointerleave',leave);
+    document.documentElement.addEventListener('pointerleave',pauseAtEdge);
     window.addEventListener('blur',leave);
     window.addEventListener('scroll',leave);
     window.addEventListener('scrollend',()=>placeFlies());
